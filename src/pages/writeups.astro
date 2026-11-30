@@ -3,199 +3,60 @@ import Base from '../layouts/Base.astro';
 
 const machines = [
   { name:"Cap", os:"Linux", diff:"Easy", price:5, tags:["IDOR","Flask","cap_setuid","FTP","pcap"], desc:"Flask security dashboard. IDOR unauthenticated sobre el endpoint de descarga expone PCAPs con credenciales FTP en texto claro. Escalada mediante cap_setuid en Python 3.8." },
-  { name:"Management", os:"Linux", diff:"Easy", price:5, tags:["OpenAM","Java Deserialization","GLPI","rdiff-backup","LDAP"], desc:"OpenAM 16.0.5 detrÃ¡s de nginx. DeserializaciÃ³n Java concede shell inicial. Movimiento lateral vÃ­a GLPI + contraseÃ±a LDAP cifrada. Escalada con sudo rdiff-backup wildcard injection." },
-  { name:"Unclaimed", os:"Windows", diff:"Medium", price:8, tags:["Prompt Injection","Text-to-SQL","xp_cmdshell","SeBackupPrivilege"], desc:"Chatbot IA TracerBot sobre SQL Server 2025. Prompt injection filtra override code para SQL arbitrario. Cadena: prompt injection â xp_cmdshell â SeBackupPrivilege." },
+  { name:"Management", os:"Linux", diff:"Easy", price:5, tags:["OpenAM","Java Deserialization","GLPI","rdiff-backup","LDAP"], desc:"OpenAM 16.0.5 detrás de nginx. Deserialización Java concede shell inicial. Movimiento lateral vía GLPI + contraseña LDAP cifrada. Escalada con sudo rdiff-backup wildcard injection." },
+  { name:"Unclaimed", os:"Windows", diff:"Medium", price:8, tags:["Prompt Injection","Text-to-SQL","xp_cmdshell","SeBackupPrivilege"], desc:"Chatbot IA TracerBot sobre SQL Server 2025. Prompt injection filtra override code para SQL arbitrario. Cadena: prompt injection → xp_cmdshell → SeBackupPrivilege." },
   { name:"HTB Airways", os:"Windows", diff:"Medium", price:8, tags:["API Auth Bypass","Kiosk Escape","MySQL UDF",".NET Plugin","SYSTEM"], desc:"Kiosco Node.js/Express en Windows. El serial del dispositivo bypassea la auth y filtra credenciales RDP. Dos cadenas: MySQL UDF y .NET plugin drop en NexionPrinter (SYSTEM)." },
   { name:"Nexus", os:"Linux", diff:"Medium", price:8, tags:["Gitea","Krayin CRM","CVE-2026-41452","PHP Webshell","Path Traversal"], desc:"Ubuntu con Gitea + Krayin CRM (Laravel 12). Credenciales DB en historial de commits. CVE-2026-41452 sobreescribe el admin. Webshell PHP + path traversal en timer de root." },
-  { name:"Takeoff", os:"Linux", diff:"Medium", price:8, tags:["SSTI","Go Templates","JWT Forging","n8n","Container Escape"], desc:"Go Echo + n8n. SSTI en PDFs de tarjetas de embarque lee /proc/self/environ y filtra secreto HMAC. JWT forging â RCE como www-data â escape de contenedor vÃ­a bind mount." },
-  { name:"AirSnacks", os:"Linux", diff:"Medium", price:8, tags:["BCBP SQLi","PostgreSQL","COPY TO PROGRAM","X11 Escape","CSV Injection"], desc:"Kiosco duty-free con PostgreSQL. SQLi en validaciÃ³n de tarjeta BCBP permite COPY TO PROGRAM. Escape vÃ­a X11 XTEST. Escalada con CSV injection en fichero procesado como root." },
-  { name:"Danglingtree", os:"Windows", diff:"Medium", price:8, tags:["ADCS ESC1","Windows Server 2025","Schannel","DCSync"], desc:"Windows Server 2025 AD DC. SMB null expone PDF con credenciales. ADCS ESC1 + bypass de clock skew vÃ­a Schannel sobre LDAPS. DCSync completo del dominio." },
+  { name:"Takeoff", os:"Linux", diff:"Medium", price:8, tags:["SSTI","Go Templates","JWT Forging","n8n","Container Escape"], desc:"Go Echo + n8n. SSTI en PDFs de tarjetas de embarque lee /proc/self/environ y filtra secreto HMAC. JWT forging → RCE como www-data → escape de contenedor vía bind mount." },
+  { name:"AirSnacks", os:"Linux", diff:"Medium", price:8, tags:["BCBP SQLi","PostgreSQL","COPY TO PROGRAM","X11 Escape","CSV Injection"], desc:"Kiosco duty-free con PostgreSQL. SQLi en validación de tarjeta BCBP permite COPY TO PROGRAM. Escape vía X11 XTEST. Escalada con CSV injection en fichero procesado como root." },
+  { name:"Danglingtree", os:"Windows", diff:"Medium", price:8, tags:["ADCS ESC1","Windows Server 2025","Schannel","DCSync"], desc:"Windows Server 2025 AD DC. SMB null expone PDF con credenciales. ADCS ESC1 + bypass de clock skew vía Schannel sobre LDAPS. DCSync completo del dominio." },
   { name:"Scaffold", os:"Windows", diff:"Hard", price:12, tags:["ADCS ESC1","MSI Signing","IIS","Deploy Engine","SYSTEM"], desc:"AD con IIS, MDT Monitor y ADCS. ESC1 emite cert de code-signing. MSI malicioso firmado y subido al portal IIS. El Deploy Engine lo ejecuta como NT AUTHORITY\\SYSTEM." },
-  { name:"Checkpoint", os:"Windows", diff:"Hard", price:12, tags:["Malicious VSIX","BadSuccessor","dMSA","Memory Forensics","Domain Admin"], desc:"Windows Server 2022 AD. ExtensiÃ³n VS Code maliciosa en DevDrop. BadSuccessor crea dMSA que hereda privilegios de svc_deploy. Volatility3 sobre dump VMware â pass-the-hash a DA." },
-  { name:"HTB Airport", os:"Linux", diff:"Hard", price:12, tags:["Spring Boot","ClickHouse","XXE","Kafka","Actuator Heapdump"], desc:"API gateway Spring Boot + ClickHouse + Kafka. /actuator/heapdump filtra credenciales. XXE en parser AIDX. Snapshot Kopia restaura logs con contraseÃ±a ClickHouse. Payload Python ejecutado como root por timer systemd." },
-  { name:"Layover", os:"Linux", diff:"Hard", price:12, tags:["WiFi Capture","Craft CMS","Deserialization RCE","RDP Pivot","Yii2 Gadget"], desc:"SesiÃ³n RDP a jumpbox con monitorizaciÃ³n WiFi. Captura en claro filtra credenciales Craft CMS. Gadget Yii2 AttributeTypecastBehavior â RCE como www-data. Clave Craft descifra contraseÃ±a SMTP." }
+  { name:"Checkpoint", os:"Windows", diff:"Hard", price:12, tags:["Malicious VSIX","BadSuccessor","dMSA","Memory Forensics","Domain Admin"], desc:"Windows Server 2022 AD. Extensión VS Code maliciosa en DevDrop. BadSuccessor crea dMSA que hereda privilegios de svc_deploy. Volatility3 sobre dump VMware → pass-the-hash a DA." },
+  { name:"HTB Airport", os:"Linux", diff:"Hard", price:12, tags:["Spring Boot","ClickHouse","XXE","Kafka","Actuator Heapdump"], desc:"API gateway Spring Boot + ClickHouse + Kafka. /actuator/heapdump filtra credenciales. XXE en parser AIDX. Snapshot Kopia restaura logs con contraseña ClickHouse. Payload Python ejecutado como root por timer systemd." },
+  { name:"Layover", os:"Linux", diff:"Hard", price:12, tags:["WiFi Capture","Craft CMS","Deserialization RCE","RDP Pivot","Yii2 Gadget"], desc:"Sesión RDP a jumpbox con monitorización WiFi. Captura en claro filtra credenciales Craft CMS. Gadget Yii2 AttributeTypecastBehavior → RCE como www-data. Clave Craft descifra contraseña SMTP." }
 ];
 
 const EMAIL = "105846321mid@protonmail.com";
 const total = machines.reduce((s,m)=>s+m.price,0);
 const bundle = 74;
----
-
-<Base title="Writeups â Raptor Reports">
-
-<div class="wr-wrap">
-
-  <!-- HERO -->
-  <section class="wr-hero">
-    <p class="wr-eyebrow">AI pentesting reports Â· HackTheBox</p>
-    <h1 class="wr-h1">Full attack chains.<br/><span>No fluff.</span></h1>
-    <p class="wr-sub">12 mÃ¡quinas de HackTheBox documentadas por el agente Raptor AI â desde recon hasta root o SYSTEM. Entregadas en PDF, pago en cripto.</p>
-    <div class="wr-stats">
-      <div><b>12</b><span>mÃ¡quinas</span></div>
-      <div><b style="color:#F85149">100%</b><span>compromise rate</span></div>
-      <div><b style="color:#58A6FF">â¿ Î É±</b><span>BTC Â· ETH Â· XMR</span></div>
-      <div><b style="color:#3FB950">&lt;24h</b><span>entrega</span></div>
-    </div>
-  </section>
-
-  <!-- BUNDLE -->
-  <div class="wr-bundle">
-    <div>
-      <strong>Pack completo â 12 writeups</strong>
-      <p>Ahorra un 30% con todos los writeups de una vez. Ideal para OSCP / CPTS.</p>
-    </div>
-    <div class="wr-bprice">
-      <s>${total} individually</s>
-      <big>${bundle}</big>
-      <button class="wr-btn" onclick="wrOpenModal('Pack completo (12 writeups)',{bundle:true},74)">Conseguir pack</button>
-    </div>
-  </div>
-
-  <!-- FILTER -->
-  <div class="wr-fbar">
-    <span id="wr-count">12 writeups</span>
-    <div class="wr-filters">
-      <button class="wr-f on" onclick="wrFilter('all',this)">Todo</button>
-      <button class="wr-f" onclick="wrFilter('Windows',this)">Windows</button>
-      <button class="wr-f" onclick="wrFilter('Linux',this)">Linux</button>
-      <button class="wr-f" onclick="wrFilter('Easy',this)">Easy</button>
-      <button class="wr-f" onclick="wrFilter('Medium',this)">Medium</button>
-      <button class="wr-f" onclick="wrFilter('Hard',this)">Hard</button>
-    </div>
-  </div>
-
-  <!-- LIST -->
-  <div id="wr-list"></div>
-
-  <!-- HOW -->
-  <section class="wr-how">
-    <h2>CÃ³mo funciona</h2>
-    <div class="wr-steps">
-      <div><span class="wr-num">01</span><strong>Elige un writeup</strong><p>Filtra por OS o dificultad y pulsa "Conseguir PDF". Cada informe cubre la cadena completa: recon â explotaciÃ³n â privesc â limpieza.</p></div>
-      <div><span class="wr-num">02</span><strong>Solicita la direcciÃ³n</strong><p>Usamos una Ledger hardware wallet â cada pedido recibe una direcciÃ³n nueva. EnvÃ­anos tu email y te contestamos en horas con la direcciÃ³n.</p></div>
-      <div><span class="wr-num">03</span><strong>Paga y confirma</strong><p>EnvÃ­a el equivalente en BTC, ETH o XMR y contesta a nuestro email con el TXID. Verificamos on-chain manualmente.</p></div>
-      <div><span class="wr-num">04</span><strong>Recibe el PDF</strong><p>El informe completo llega a tu correo en menos de 24 h â cadena de ataque, comandos, evidencias y notas de remediaciÃ³n.</p></div>
-    </div>
-  </section>
-
-  <!-- FAQ -->
-  <section class="wr-faq">
-    <h2>FAQ</h2>
-    {[
-      ["Â¿QuÃ© contiene cada informe?","Reporte de pentest auto-generado por INSIDER-PENTAI con el agente Raptor. Incluye: resumen ejecutivo, declaraciÃ³n de scope, herramientas ejecutadas, todas las vulnerabilidades (con CVSS), cadena de ataque paso a paso, decision trail, plan de remediaciÃ³n y artefactos capturados. Entre 40 y 200 pÃ¡ginas segÃºn la mÃ¡quina."],
-      ["Â¿Por quÃ© usÃ¡is direcciones nuevas para cada pago?","Usamos una Ledger hardware wallet que deriva una direcciÃ³n nueva por transacciÃ³n como buena prÃ¡ctica. Esto hace las transacciones no vinculables y protege tu privacidad. Generamos la direcciÃ³n en el dispositivo y te la mandamos por email."],
-      ["Â¿QuÃ© criptomonedas aceptÃ¡is?","Bitcoin (BTC), Ethereum (ETH) y Monero (XMR). Menciona tu preferencia en el email de solicitud."],
-      ["Â¿CuÃ¡nto tarda la entrega?","Menos de 24 h desde que confirmamos el pago. En la prÃ¡ctica, la mayorÃ­a de pedidos se entregan en pocas horas."],
-      ["Â¿EstÃ¡n las mÃ¡quinas retiradas?","Publicamos writeups solo de mÃ¡quinas retiradas o con permiso explÃ­cito, respetando las normas de HackTheBox."],
-      ["Â¿Puedo compartir el PDF?","Cada compra es una licencia monousuario. Si necesitas una licencia de equipo, escrÃ­benos."],
-    ].map(([q,a]) => (
-      <details class="wr-faq-item">
-        <summary>{q}</summary>
-        <p>{a}</p>
-      </details>
-    ))}
-  </section>
-
-</div>
-
-<!-- MODAL -->
-<div class="wr-overlay" id="wr-overlay">
-  <div class="wr-modal">
-    <button class="wr-mclose" onclick="wrCloseModal()">â</button>
-    <div id="wr-mbody">
-      <p class="wr-mtitle">Conseguir writeup â <span id="wr-mname" style="color:#58A6FF"></span></p>
-      <p class="wr-msub">Usamos Ledger â generamos una direcciÃ³n nueva por pedido. Rellena tu email y te contestamos en horas con la direcciÃ³n de pago.</p>
-      <div class="wr-mbox">
-        <span>Precio total</span>
-        <strong id="wr-mprice"></strong>
-      </div>
-      <ol class="wr-msteps">
-        <li>Rellena tu email y pulsa <b>Enviar solicitud</b>.</li>
-        <li>Te contestamos con una direcciÃ³n BTC, ETH o XMR (indÃ­canos cuÃ¡l prefieres en las notas).</li>
-        <li>EnvÃ­a el equivalente en cripto y contesta con el TXID.</li>
-        <li>Verificamos on-chain y te mandamos el PDF. Listo.</li>
-      </ol>
-      <label>Email de entrega</label>
-      <input type="email" id="wr-email" placeholder="tu@email.com" />
-      <label>Crypto preferida y notas (opcional)</label>
-      <input type="text" id="wr-notes" placeholder="ej. BTC Â· preparando OSCP" />
-      <button class="wr-btn wr-submit" onclick="wrSubmit()">Enviar solicitud â</button>
-    </div>
-    <div class="wr-success" id="wr-success">
-      <div>âï¸</div>
-      <h3>Â¡Solicitud enviada!</h3>
-      <p>Revisa tu email â te contestamos con la direcciÃ³n de pago en pocas horas.<br/>AÃ±ade <b>{EMAIL}</b> a tus contactos para que no caiga en spam.</p>
-    </div>
-  </div>
-</div>
-
-</Base>
-
-<style>
-:root{--wr-bg:#07090F;--wr-s1:#0D1117;--wr-s2:#161B22;--wr-border:#21262D;--wr-t:#E6EDF3;--wr-t2:#8B949E;--wr-t3:#3D4452;--wr-blue:#58A6FF;--wr-bluebtn:#1F6FEB;--wr-green:#3FB950;--wr-amber:#D29922;--wr-red:#F85149;--wr-purple:#BC8CFF}
-.wr-wrap{max-width:860px;margin:0 auto;padding:0 1.25rem 4rem;font-family:system-ui,-apple-system,sans-serif;color:var(--wr-t)}
-.wr-hero{padding:3rem 0 2.5rem}
-.wr-eyebrow{font-size:.72rem;color:var(--wr-blue);letter-spacing:.05em;margin-bottom:1rem;font-family:monospace}
-.wr-h1{font-size:clamp(1.75rem,4vw,2.75rem);font-weight:700;letter-spacing:-.025em;margin:.5rem 0 1rem;line-height:1.15}
-.wr-h1 span{color:var(--wr-blue)}
-.wr-sub{color:var(--wr-t2);font-size:.93rem;line-height:1.75;max-width:50ch;margin:0 0 2rem}
-.wr-stats{display:flex;flex-wrap:wrap;gap:1.75rem;border-top:1px solid var(--wr-border);padding-top:1.75rem}
-.wr-stats div{display:flex;flex-direction:column;gap:.2rem}
-.wr-stats b{font-size:1.5rem;font-weight:700;line-height:1}
-.wr-stats span{font-size:.73rem;color:var(--wr-t2)}
-.wr-bundle{background:linear-gradient(130deg,rgba(31,111,235,.12),rgba(188,140,255,.07));border:1px solid rgba(31,111,235,.25);border-radius:10px;padding:1.25rem 1.5rem;display:flex;align-items:center;justify-content:space-between;gap:1.5rem;margin-bottom:2rem}
-.wr-bundle strong{display:block;margin-bottom:.25rem}
-.wr-bundle p{font-size:.83rem;color:var(--wr-t2);margin:0}
-.wr-bprice{flex-shrink:0;text-align:right}
-.wr-bprice s{font-size:.75rem;color:var(--wr-t3);display:block}
-.wr-bprice big{font-size:1.75rem;font-weight:700;color:var(--wr-blue);display:block;line-height:1.1}
-.wr-fbar{display:flex;align-items:center;justify-content:space-between;border-top:1px solid var(--wr-border);border-bottom:1px solid var(--wr-border);padding:.65rem 0;margin-bottom:0;gap:1rem;flex-wrap:wrap}
-#wr-count{font-size:.73rem;color:var(--wr-t3)}
-.wr-filters{display:flex;gap:.35rem;flex-wrap:wrap}
-.wr-f{border:1px solid var(--wr-border);background:transparent;color:var(--wr-t2);border-radius:4px;padding:.2rem .55rem;font-size:.73rem;cursor:pointer;transition:all .15s}
-.wr-f:hover,.wr-f.on{background:var(--wr-s2);color:var(--wr-t);border-color:var(--wr-blue)}
-#wr-list{margin-bottom:4rem}
-.wr-row{display:grid;grid-template-columns:175px 1fr 110px;gap:1.25rem;align-items:start;padding:1.35rem 0;border-bottom:1px solid var(--wr-border)}
-.wr-mname-t{font-size:1.05rem;font-weight:600;margin-bottom:.45rem}
-.wr-badges{display:flex;gap:.3rem;flex-wrap:wrap}
-.wr-badge{font-size:.62rem;padding:.15rem .4rem;border-radius:3px;font-weight:500}
-.b-os{background:rgba(88,166,255,.1);color:var(--wr-blue);border:1px solid rgba(88,166,255,.2)}
-.b-easy{background:rgba(63,185,80,.1);color:var(--wr-green);border:1px solid rgba(63,185,80,.2)}
-.b-med{background:rgba(210,153,34,.1);color:var(--wr-amber);border:1px solid rgba(210,153,34,.2)}
-.b-hard{background:rgba(248,81,73,.1);color:var(--wr-red);border:1px solid rgba(248,81,73,.2)}
-.wr-desc{font-size:.85rem;color:var(--wr-t2);line-height:1.65;margin-bottom:.65rem}
-.wr-tags{display:flex;flex-wrap:wrap;gap:.3rem}
-.wr-tag{font-family:monospace;font-size:.62rem;padding:.15rem .4rem;border-radius:3px;background:rgba(188,140,255,.07);color:var(--wr-purple);border:1px solid rgba(188,140,255,.15)}
-.wr-pcol{display:flex;flex-direction:column;align-items:flex-end;gap:.55rem}
-.wr-price{font-size:1.2rem;font-weight:700}
-.wr-btn{background:var(--wr-bluebtn);color:#fff;border:none;border-radius:6px;padding:.4rem .8rem;font-size:.78rem;font-weight:600;cursor:pointer;transition:background .15s;white-space:nowrap}
-.wr-btn:hover{background:#2680ff}
-.wr-how{border-top:1px solid var(--wr-border);padding:3.5rem 0 4rem}
-.wr-how h2,.wr-faq h2{font-size:1.25rem;font-weight:600;margin-bottom:2rem}
-.wr-steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:1.75rem}
-.wr-steps>div{display:flex;flex-direction:column;gap:.5rem}
-.wr-num{font-family:monospace;font-size:.68rem;color:var(--wr-blue);background:rgba(31,111,235,.1);border:1px solid rgba(31,111,235,.2);border-radius:5px;width:28px;height:28px;display:grid;place-items:center}
-.wr-steps strong{font-size:.9rem}
-.wr-steps p{font-size:.82rem;color:var(--wr-t2);line-height:1.6;margin:0}
-.wr-faq{border-top:1px solid var(--wr-border);padding:3.5rem 0 4rem}
-.wr-faq-item{border:1px solid var(--wr-border);border-radius:7px;margin-bottom:.4rem;overflow:hidden}
-.wr-faq-item summary{padding:.9rem 1.1rem;font-size:.88rem;font-weight:500;cursor:pointer;list-style:none;display:flex;justify-content:space-between}
-.wr-faq-item summary::after{content:"â¾";color:var(--wr-t2);transition:transform .2s}
-.wr-faq-item[open] summary::after{transform:rotate(180deg)}
-.wr-faq-item p{padding:.8rem 1.1rem 1rem;font-size:.84rem;color:var(--wr-t2);line-height:1.7;margin:0;border-top:1px solid var(--wr-border)}
-.wr-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.75);backdrop-filter:blur(6px);z-index:9999;align-items:center;justify-content:center;padding:1rem}
-.wr-overlay.open{display:flex}
-.wr-modal{background:var(--wr-s2);border:1px solid var(--wr-border);border-radius:12px;width:100%;max-width:460px;padding:1.6rem;position:relative;max-height:calc(100vh - 2rem);overflow-y:auto}
-.wr-mclose{position:absolute;top:.8rem;right:.8rem;background:none;border:none;color:var(--wr-t2);font-size:1rem;cursor:pointer;padding:.3rem .4rem;border-radius:4px}
-.wr-mclose:hover{background:var(--wr-border)}
-.wr-mtitle{font-size:1.05rem;font-weight:600;margin-bottom:.35rem}
-.wr-msub{font-size:.8rem;color:var(--wr-t2);margin-bottom:1.25rem;line-height:1.6}
-.wr-mbox{background:var(--wr-s1);border:1px solid var(--wr-border);border-radius:7px;padding:.75rem 1rem;display:flex;align-items:center;justify-content:space-between;margin-bottom:1.1rem}
-.wr-mbox span{font-size:.75rem;color:var(--wr-t2)}
-.wr-mbox strong{font-size:1.3rem;font-weight:700}
-.wr-msteps{margin:0 0 1.1rem;padding-left:1.25rem;display:flex;flex-direction:column;gap:.4rem}
-.wr-msteps li{font-size:.8rem;color:var(--wr-t2);line-height:1.5}
-.wr-modal label{display:block;font-size:.75rem;color:var(--wr-t2);margin-bottom:.35rem}
+���((�	�͔�ѥѱ��]ɥѕ��̃�P�I��ѽȁI�����̈�((�؁�������ȵ�Ʌ���((�������!I<����(���͕�ѥ����������ȵ��ɼ��(��������������ȵ�啉ɽ܈�$����ѕ�ѥ���ɕ����̃
+܁!���Q��	�����(�����ā�������ȵ�Ĉ�ձ����х��������̸�ȼ�������9����ՙ�����������(��������������ȵ�Ո���ȁ���ե��́���!���Q��	������յ��х��́��ȁ�������є�I��ѽȁ$��P���͑��ɕ�������ф�ɽ�Ё��MeMQ4����ɕ����́���A�����������ɥ�Ѽ����(�����؁�������ȵ�х�̈�(������������������������ե���������𽑥��(������������屔􉍽��������������������������ɽ��͔�Ʌє������𽑥��(������������屔􉍽����������
+��:x�&���������	Q�
+܁Q �
+܁a5H������𽑥��(������������屔􉍽���������������Ѡ�����������ɕ��������𽑥��(����𽑥��(���͕�ѥ���((�������	U91����(���؁�������ȵ�չ�����(�������(���������ɽ���A����������Ѽ��P��ȁ�ɥѕ������ɽ���(������������Ʉ�ո���������ѽ��́��́�ɥѕ��́���չ��ٕ踁%�������Ʉ�=M
+@���
+AQL����(����𽑥��(�����؁�������ȵ��ɥ����(�����������ѽх�􁥹��٥�Յ������(������񉥜���չ����𽉥��(���������ѽ���������ȵ�Ѹ������������=���5������A����������Ѽ���ȁ�ɥѕ��̤���չ������Օ���Ф��
+��͕�եȁ�������ѽ��(����𽑥��(��𽑥��((�������%1QH����(���؁�������ȵ���Ȉ�(��������������ȵ��չЈ��ȁ�ɥѕ���������(�����؁�������ȵ���ѕ�̈�(���������ѽ���������ȵ������������������ѕȠ������ѡ�̤��Q������ѽ��(���������ѽ���������ȵ���������������ѕȠ�]�����̜�ѡ�̤��]���������ѽ��(���������ѽ���������ȵ���������������ѕȠ�1������ѡ�̤��1�������ѽ��(���������ѽ���������ȵ���������������ѕȠ���䜱ѡ�̤��������ѽ��(���������ѽ���������ȵ���������������ѕȠ�5���մ��ѡ�̤��5���մ���ѽ��(���������ѽ���������ȵ���������������ѕȠ�!�ɐ��ѡ�̤��!�ɐ���ѽ��(����𽑥��(��𽑥��((�������1%MP����(���؁����ȵ���Ј�𽑥��((�������!=\����(���͕�ѥ����������ȵ��܈�(�������͵���չ��������(�����؁�������ȵ�ѕ�̈�(����������������������ȵ�մ�������������ɽ��������ո��ɥѕ�����ɽ���������Ʉ���ȁ=L��������ձх����ձ̈́��
+��͕�եȁA���
+��������ɵ���Չɔ�����������������ф�ɕ�����H������х��͸��H��ɥٕ͌��H�������鄸���𽑥��(����������������������ȵ�մ�������������ɽ���M�����ф������ɕ���͸���ɽ������Uͅ��́չ��1����ȁ��ɑ݅ɔ�݅���Ѓ�P�������������ɕ�����չ����ɕ���͸��Օل��������́�ԁ�������є����ѕ�х��́�����Ʌ́���������ɕ���͸����𽑥��(����������������������ȵ�մ�������������ɽ���A����䁍����ɵ����ɽ����������������եم���є����	Q��Q ���a5H�䁍��ѕ�ф����Օ��ɼ��������������Qa%��Y�ɥ������́������������Յ����є����𽑥��(����������������������ȵ�մ�������������ɽ���I���������A���ɽ������������ɵ��������Ѽ����������ԁ���ɕ���������́����Ё���P������������х�Ք���������̰��٥������́䁹�х́���ɕ�������͸����𽑥��(����𽑥��(���͕�ѥ���((�������D����(���͕�ѥ����������ȵ��Ĉ�(�������D���(�����l(������l�
+�E������ѥ�������������ɵ�����I����є�������ѕ�Ё��Ѽ�����Ʌ�����ȁ%9M%H�A9Q$������������є�I��ѽȸ�%������ɕ�յ��������ѥټ�������Ʌ��͸����͍��������Ʌ����х́�����х��̰�ѽ��́��́�ձ��Ʌ��������̀�����
+YML��������������х�Ք���ͼ�����ͼ������ͥ����Ʌ������������ɕ�������͸�䁅�ѕ���ѽ́�����Ʌ��̸���ɔ���������������͕́�鸁������ե����t�(������l�
+�A�ȁ��������́��ɕ������́�Օم́��Ʉ��������������Uͅ��́չ��1����ȁ��ɑ݅ɔ�݅���Ё�Ք���ɥل�չ����ɕ���͸��Օل���ȁ�Ʌ�ͅ���͸�������Օ�������ѥ�����Ѽ��������́�Ʌ�ͅ������́���٥��ձ����́��ɽѕ����ԁ�ɥم����������Ʌ��́�����ɕ���͸������������ͥѥټ��є�����������́��ȁ�������t�(������l�
+�E����ɥ�ѽ������́������������	�э�����	Q���ѡ�ɕմ��Q ���5���ɼ��a5H���5���������ԁ�ɕ��ɕ��������������������ͽ�����Ր��t�(������l�
+�
+���Ѽ�хɑ��������ɕ������5���́����Ё����͑���Ք������ɵ���́������������������ѥ�����������������������͔́����ɕ�����������́��Ʌ̸�t�(������l�
+��������́���ե��́ɕѥɅ�������AՉ������́�ɥѕ��́ͽ���������ե��́ɕѥɅ��́��������ɵ�ͼ��������Ѽ��ɕ���х�F��2��&�2FR�6�F�T&���%����,+�VVF�6��'F�"V�Dc�"�$6F6��&W2V�Ɩ6V�6�����W7V&���6��V6W6�F2V�Ɩ6V�6�FRWV���W67,:�&V��2�%����������Ғ�����FWF��26�73�'w"�f֗FV�#��7V��'�����7V��'����������FWF��3���Т��6V7F���ࠣ��F�cࠣ�����D�����F�b6�73�'w"��fW&��"�C�'w"��fW&��#��F�b6�73�'w"���F�#��'WGF��6�73�'w"��6��6R"��6Ɩ6��'w$6��6T��F�#�)�S��'WGF����F�b�C�'w"��&�G�#��6�73�'w"��F�F�R#�6��6VwV�"w&�FWW(	B�7��C�'w"����R"7G��S�&6���#�3S�ddb#���7������6�73�'w"��7V"#�W6��2�VFvW"(	BvV�W&��2V�F�&V66�;6��VWf�"VF�F��&V��V�GRV����FR6��FW7F��2V���&26���F�&V66�;6�FRv������F�b6�73�'w"��&��#��7��&V6��F�F���7���7G&��r�C�'w"��&�6R#���7G&��s���F�c����6�73�'w"��7FW2#��Ɠ�&V��V�GRV����V�6�#�V�f�"6�Ɩ6�GVC��#����Ɠ��Ɠ�FR6��FW7F��26��V�F�&V66�;6�%D2�UD����"���L:�6��27\:�&Vf�W&W2V��2��F2����Ɠ��Ɠ�V�l:�V�WV�f�V�FRV�7&�F��6��FW7F6��V�E��B���Ɠ��Ɠ�fW&�f�6��2���6����FR��F��2V�Db�Ɨ7F����Ɠ��������&V��V���FRV�G&Vv���&V��Ɩ�WBG�S�&V���"�C�'w"�V���"�6V���FW#�'GTV����6��"����&V��7'�F�&VfW&�F���F2��6������&V��Ɩ�WBG�S�'FW�B"�C�'w"���FW2"�6V���FW#�&V��%D2+r&W&�F��45"���'WGF��6�73�'w"�'F�w"�7V&֗B"��6Ɩ6��'w%7V&֗B��#�V�f�"6�Ɩ6�GVB(i#��'WGF�����F�c��F�b6�73�'w"�7V66W72"�C�'w"�7V66W72#��F�c�)Ȟ�����F�c�ƃ3�*6�Ɩ6�GVBV�f�F���3���&Wf�6GRV���(	BFR6��FW7F��26���F�&V66�;6�FRv�V��62��&2��'"��;FR�#�T������#�GW26��F7F�2&VR��6�vV�7�������F�c���F�c���F�cࠣ��&6Sࠣ�7G��Sࣧ&��G���w"�&s�3s�c���w"�3�3Cs���w"�3#�3c###���w"�&�&FW#�3##c$C���w"�C�4SdTDc3���w"�C#�3�#�C�S���w"�C3�34CCCS#���w"�&�VS�3S�ddc���w"�&�VV'F�3cddT#���w"�w&VV�34d#�S���w"��&W#�4C#��##���w"�&VC�4c�SC����w"�W'�S�4$3�4dgТ�w"�w&����v�GF���c���&v��WF�FF��s��#W&V�G&VӶf��B�f֖Ǔ�7�7FV��V����R�7�7FV��6�2�6W&�c�6���#�f"���w"�B�Т�w"ֆW&��FF��s�7&V�"�W&V�Т�w"�W�V'&�w�f��B�6��S��s'&VӶ6���#�f"���w"�&�VR���WGFW"�76��s��VVӶ�&v���&�GF�ӣ&VӶf��B�f֖Ǔ�����76WТ�w"փ�f��B�6��S�6����sW&V��Ggr�"�sW&Vғ�f��B�vV�v�C�s��WGFW"�76��s���#VVӶ�&v���W&V�&VӶƖ�RֆV�v�C��WТ�w"փ7�6���#�f"���w"�&�VR�Т�w"�7V'�6���#�f"���w"�C"��f��B�6��S��7&VӶƖ�RֆV�v�C��sS����v�GF��S6���&v��'&V�Т�w"�7FG7�F�7���f�W��f�W��w&�w&�v��sW&VӶ&�&FW"�F���6�ƖBf"���w"�&�&FW"��FF��r�F���sW&V�Т�w"�7FG2F�g�F�7���f�W��f�W��F�&V7F���6��V��v��'&V�Т�w"�7FG2'�f��B�6��S��W&VӶf��B�vV�v�C�s�Ɩ�RֆV�v�C�Т�w"�7FG27�f��B�6��S��s7&VӶ6���#�f"���w"�C"�Т�w"�'V�F�W�&6�w&�V�C�Ɩ�V"�w&F�V�B�3FVr�&v&�3��#3R��"��&v&����C�#SR��r���&�&FW#��6�ƖB&v&�3��#3R��#R��&�&FW"�&F�W3���FF��s��#W&V��W&VӶF�7���f�W��Ɩv�֗FV�3�6V�FW#��W7F�g��6��FV�C�76R�&WGvVV�v��W&VӶ�&v���&�GF�ӣ'&V�Т�w"�'V�F�R7G&��w�F�7���&��6���&v���&�GF�Ӣ�#W&V�Т�w"�'V�F�R�f��B�6��S��7&VӶ6���#�f"���w"�C"���&v��Т�w"�'&�6W�f�W��6�&�泣�FW�B�Ɩv�&�v�GТ�w"�'&�6R7�f��B�6��S��sW&VӶ6���#�f"���w"�C2��F�7���&��6�Т�w"�'&�6R&�w�f��B�6��S��sW&VӶf��B�vV�v�C�s�6���#�f"���w"�&�VR��F�7���&��6��Ɩ�RֆV�v�C��Т�w"�f&'�F�7���f�W��Ɩv�֗FV�3�6V�FW#��W7F�g��6��FV�C�76R�&WGvVV�&�&FW"�F���6�ƖBf"���w"�&�&FW"��&�&FW"�&�GF�ӣ�6�ƖBf"���w"�&�&FW"��FF��s��cW&V���&v���&�GF�ӣ�v�&VӶf�W��w&�w&Т7w"�6�V�G�f��B�6��S��s7&VӶ6���#�f"���w"�C2�Т�w"�f��FW'7�F�7���f�W��v��3W&VӶf�W��w&�w&Т�w"�g�&�&FW#��6�ƖBf"���w"�&�&FW"��&6�w&�V�C�G&�7&V�C�6���#�f"���w"�C"��&�&FW"�&F�W3�G��FF��s��'&V��SW&VӶf��B�6��S��s7&VӶ7W'6�#����FW#�G&�6�F������\�B��܋Y��ݙ\��܋Y��۞ؘX��ܛ�[���\�K]܋\̊N���܎��\�K]܋]
+N؛ܙ\�X��܎��\�K]܋X�YJ_B��܋[\��X\��[�X���N��[_B��܋\����\�^N�ܚY�ܚY][\]KX��[[�ΌM�\Y��LL��\�K��\�[N�[YۋZ][\Μ�\��Y[�ΌK��\�[H؛ܙ\�X���N�\��Y�\�K]܋X�ܙ\�_B��܋[[�[YK]ٛ۝\�^�N�K�
+\�[Nٛ۝]�ZY����X\��[�X���N��
+\�[_B��܋X�Y�\��\�^N��^��\��ܙ[Nٛ^]ܘ\�ܘ\B��܋X�Y�^ٛ۝\�^�N�����[N�Y[�΋�M\�[H��[N؛ܙ\�\�Y]\Ό�ٛ۝]�ZY��LB���[��ؘX��ܛ�[���ؘJM���MK�JN���܎��\�K]܋X�YJN؛ܙ\��\��Y�ؘJM���MK��_B���YX\�^ؘX��ܛ�[���ؘJ
+��N
+K�JN���܎��\�K]܋YܙY[�N؛ܙ\��\��Y�ؘJ
+��N
+K��_B���[YYؘX��ܛ�[���ؘJ�LML���JN���܎��\�K]܋X[X�\�N؛ܙ\��\��Y�ؘJ�LML����_B���Z\�ؘX��ܛ�[���ؘJ�K
+���JN���܎��\�K]܋\�Y
+N؛ܙ\��\��Y�ؘJ�K
+����_B��܋Y\��ٛ۝\�^�N��
+\�[N���܎��\�K]܋]�N�[�KZZY��K��N�X\��[�X���N���\�[_B��܋]Y���\�^N��^ٛ^]ܘ\�ܘ\��\��ܙ[_B��܋]Y�ٛ۝Y�[Z[N�[ۛ��X�Nٛ۝\�^�N�����[N�Y[�΋�M\�[H��[N؛ܙ\�\�Y]\Ό�ؘX��ܛ�[���ؘJNM�MK�
+�N���܎��\�K]܋\\�JN؛ܙ\��\��Y�ؘJNM�MK�MJ_B��܋\���\�^N��^ٛ^Y\�X�[ێ���[[��[YۋZ][\Ι�^Y[���\��M\�[_B��܋\�X�^ٛ۝\�^�N�K���[Nٛ۝]�ZY���B��܋X��ؘX��ܛ�[���\�K]܋X�YX��N���܎�ٙ��؛ܙ\���ۙN؛ܙ\�\�Y]\΍��Y[�΋��[H��[Nٛ۝\�^�N����[Nٛ۝]�ZY�����\��܎��[�\���[��][ێ��X��ܛ�[��M\���]K\�X�N���ܘ\B��܋X���ݙ\�ؘX��ܛ�[��̍���B��܋Z��؛ܙ\�]��\��Y�\�K]܋X�ܙ\�N�Y[�Όˍ\�[H
+�[_B��܋Z����܋Y�\H�ٛ۝\�^�N�K��\�[Nٛ۝]�ZY����X\��[�X���N���[_B��܋\�\��\�^N�ܚY�ܚY][\]KX��[[�Μ�\X]
+]]�Y�]Z[�X^
+M�Y��JN��\�K��\�[_B��܋\�\ϙ]��\�^N��^ٛ^Y\�X�[ێ���[[���\��\�[_B��܋[�[^ٛ۝Y�[Z[N�[ۛ��X�Nٛ۝\�^�N����[N���܎��\�K]܋X�YJNؘX��ܛ�[���ؘJ�KLLK��K�JN؛ܙ\��\��Y�ؘJ�KLLK��K��N؛ܙ\�\�Y]\΍\��Y���ZY����\�^N�ܚY�X�KZ][\Θ�[�\�B��܋\�\���ۙ�ٛ۝\�^�N��\�[_B��܋\�\�ٛ۝\�^�N����[N���܎��\�K]܋]�N�[�KZZY��K���X\��[��B��܋Y�\^؛ܙ\�]��\��Y�\�K]܋X�ܙ\�N�Y[�Όˍ\�[H
+�[_B��܋Y�\KZ][^؛ܙ\��\��Y�\�K]܋X�ܙ\�N؛ܙ\�\�Y]\΍��X\��[�X���N���[N�ݙ\���ΚY[�B��܋Y�\KZ][H�[[X\�^�Y[�΋�\�[HK�\�[Nٛ۝\�^�N���[Nٛ۝]�ZY��L��\��܎��[�\��\�\�[N��ۙN�\�^N��^ڝ\�Y�KX�۝[���X�KX�]�Y[�B��܋Y�\KZ][H�[[X\�N��Y�\���۝[����������܎��\�K]܋]�N��[��][ێ��[�ٛܛH���B��܋Y�\KZ][V��[�H�[[X\�N��Y�\���[�ٛܛN���]JNY�_B��܋Y�\KZ][H�Y[�΋��[HK�\�[H\�[Nٛ۝\�^�N��
+�[N���܎��\�K]܋]�N�[�KZZY��K���X\��[��؛ܙ\�]��\��Y�\�K]܋X�ܙ\�_B��܋[ݙ\�^^�\�^N��ۙN���][ێ��^Y�[��]�ؘX��ܛ�[���ؘJ��JNؘX����Y�[\���\�
+�
+NދZ[�^�NNNN�[YۋZ][\Θ�[�\�ڝ\�Y�KX�۝[���[�\��Y[�Ό\�[_B��܋[ݙ\�^K��[��\�^N��^B��܋[[�[ؘX��ܛ�[���\�K]܋\̊N؛ܙ\��\��Y�\�K]܋X�ܙ\�N؛ܙ\�\�Y]\ΌL���Y�L	N�X^]�Y�
+��Y[�ΌK���[N���][ێ��[]]�N�X^ZZY���[�L�H��[JN�ݙ\����^N�]]�B��܋[X���^���][ێ�X���]N�����[NܚY����[NؘX��ܛ�[���ۙN؛ܙ\���ۙN���܎��\�K]܋]�Nٛ۝\�^�N�\�[N��\��܎��[�\��Y[�΋�ܙ[H��[N؛ܙ\�\�Y]\΍B��܋[X���N�ݙ\�ؘX��ܛ�[���\�K]܋X�ܙ\�_B��܋[]]^ٛ۝\�^�N�K�
+\�[Nٛ۝]�ZY����X\��[�X���N���\�[_B��܋[\�X�ٛ۝\�^�N���[N���܎��\�K]܋]�N�X\��[�X���N�K��\�[N�[�KZZY��K��B��܋[X��ؘX��ܛ�[���\�K]܋\�JN؛ܙ\��\��Y�\�K]܋X�ܙ\�N؛ܙ\�\�Y]\΍��Y[�΋��\�[H\�[N�\�^N��^�[YۋZ][\Θ�[�\�ڝ\�Y�KX�۝[���X�KX�]�Y[��X\��[�X���N�K�\�[_B��܋[X���[�ٛ۝\�^�N���\�[N���܎��\�K]܋]�_B��܋[X����ۙ�ٛ۝\�^�N�K�ܙ[Nٛ۝]�ZY���B��܋[\�\��X\��[��K�\�[N�Y[��[Y��K��\�[N�\�^N��^ٛ^Y\�X�[ێ���[[���\���[_B��܋[\�\�^ٛ۝\�^�N���[N���܎��\�K]܋]�N�[�KZZY��K�_B��܋[[�[X�[�\�^N��ock;font-size:.75rem;color:var(--wr-t2);margin-bottom:.35rem}
 .wr-modal input{width:100%;background:var(--wr-s1);border:1px solid var(--wr-border);border-radius:5px;padding:.55rem .75rem;color:var(--wr-t);font-size:.85rem;outline:none;transition:border-color .15s;margin-bottom:.85rem}
 .wr-modal input:focus{border-color:var(--wr-blue)}
 .wr-submit{width:100%;padding:.7rem}
@@ -258,7 +119,7 @@ function wrSubmit(){
   const notes=document.getElementById('wr-notes').value.trim();
   if(!email){alert('Introduce tu email.');return;}
   const sub=encodeURIComponent('[Raptor Reports] Solicitud: '+_m+' ($'+_p+')');
-  const body=encodeURIComponent('Writeup: '+_m+'\nPrecio: $'+_p+' USD\nEmail de entrega: '+email+(notes?'\nNotas: '+notes:'')+'\n\n--- Por favor responde con una direcciÃ³n de pago. ---');
+  const body=encodeURIComponent('Writeup: '+_m+'\nPrecio: $'+_p+' USD\nEmail de entrega: '+email+(notes?'\nNotas: '+notes:'')+'\n\n--- Por favor responde con una dirección de pago. ---');
   document.getElementById('wr-mbody').style.display='none';
   document.getElementById('wr-success').classList.add('show');
   setTimeout(()=>{window.location.href='mailto:'+EMAIL+'?subject='+sub+'&body='+body},600);
