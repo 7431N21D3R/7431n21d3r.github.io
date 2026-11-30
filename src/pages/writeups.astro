@@ -201,11 +201,38 @@ const bundle = 74;
 .wr-submit{width:100%;padding:.7rem}
 .wr-success{display:none;text-align:center;padding:1.5rem 0 .5rem}
 .wr-success.show{display:block}
-.wr-success div{font-size:2rem;margin-bottom:.u5rem}
+.wr-success div{font-size:2rem;margin-bottom:.75rem}
 .wr-success h3{font-size:1rem;font-weight:600;margin-bottom:.5rem}
 .wr-success p{font-size:.82rem;color:var(--wr-t2);line-height:1.65}
 @media(max-width:620px){.wr-row{grid-template-columns:1fr;gap:.75rem}.wr-pcol{flex-direction:row;align-items:center;justify-content:space-between}.wr-bundle{flex-direction:column;align-items:flex-start}.wr-bprice{text-align:left}}
 </style>
+
+<script type="application/json" id="wr-data" set:html={JSON.stringify({machines, EMAIL})}></script>
+<script>
+const {machines, EMAIL} = JSON.parse(document.getElementById('wr-data').textContent);
+function dc(d){return d==='Easy'?'b-easy':d==='Medium'?'b-med':'b-hard'}
+function render(f){
+  const list=document.getElementById('wr-list');
+  const data=f==='all'?machines:machines.filter(m=>m.os===f||m.diff===f);
+  document.getElementById('wr-count').textContent=data.length+' writeup'+(data.length!==1?'s':'');
+  if(!data.length){list.innerHTML='<p style="padding:2rem 0;color:var(--wr-t2)">Sin resultados.</p>';return;}
+  list.innerHTML=data.map(m=>`
+    <div class="wr-row">
+      <div>
+        <div class="wr-mname-t">${m.name}</div>
+        <div class="wr-badges"><span class="wr-badge b-os">${m.os}</span><span class="wr-badge ${dc(m.diff)}">${m.diff}</span></div>
+      </div>
+      <div>
+        <p class="wr-desc">${m.desc}</p>
+        <div class="wr-tags">${m.tags.map(t=>`<span class="wr-tag">${t}</span>`).join('')}</div>
+      </div>
+      <div class="wr-pcol">
+        <span class="wr-price">$${m.price}</span>
+        <button class="wr-btn" onclick="wrOpenModal('${m.name.replace(/'/g,"\\'")}',${JSON.stringify(m)},${m.price})">Conseguir PDF</button>
+      </div>
+    </div>`).join('');
+}
+render('all');
 function wrFilter(v,btn){document.querySelectorAll('.wr-f').forEach(b=>b.classList.remove('on'));btn.classList.add('on');render(v)}
 window.wrFilter=wrFilter;
 
