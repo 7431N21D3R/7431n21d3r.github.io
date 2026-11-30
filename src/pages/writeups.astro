@@ -1,19 +1,240 @@
 ---
 import Base from '../layouts/Base.astro';
-const posts = Object.values(import.meta.glob('./posts/*.md', { eager: true }))
-  .sort((a, b) => new Date(b.frontmatter.date) - new Date(a.frontmatter.date));
-const fmt = (d) => new Date(d).toLocaleDateString('es-ES', { day: '2-digit', month: '2-digit', year: 'numeric' });
+
+const machines = [
+  { name:"Cap", os:"Linux", diff:"Easy", price:5, tags:["IDOR","Flask","cap_setuid","FTP","pcap"], desc:"Flask security dashboard. IDOR unauthenticated sobre el endpoint de descarga expone PCAPs con credenciales FTP en texto claro. Escalada mediante cap_setuid en Python 3.8." },
+  { name:"Management", os:"Linux", diff:"Easy", price:5, tags:["OpenAM","Java Deserialization","GLPI","rdiff-backup","LDAP"], desc:"OpenAM 16.0.5 detrÃ¡s de nginx. DeserializaciÃ³n Java concede shell inicial. Movimiento lateral vÃ­a GLPI + contraseÃ±a LDAP cifrada. Escalada con sudo rdiff-backup wildcard injection." },
+  { name:"Unclaimed", os:"Windows", diff:"Medium", price:8, tags:["Prompt Injection","Text-to-SQL","xp_cmdshell","SeBackupPrivilege"], desc:"Chatbot IA TracerBot sobre SQL Server 2025. Prompt injection filtra override code para SQL arbitrario. Cadena: prompt injection â xp_cmdshell â SeBackupPrivilege." },
+  { name:"HTB Airways", os:"Windows", diff:"Medium", price:8, tags:["API Auth Bypass","Kiosk Escape","MySQL UDF",".NET Plugin","SYSTEM"], desc:"Kiosco Node.js/Express en Windows. El serial del dispositivo bypassea la auth y filtra credenciales RDP. Dos cadenas: MySQL UDF y .NET plugin drop en NexionPrinter (SYSTEM)." },
+  { name:"Nexus", os:"Linux", diff:"Medium", price:8, tags:["Gitea","Krayin CRM","CVE-2026-41452","PHP Webshell","Path Traversal"], desc:"Ubuntu con Gitea + Krayin CRM (Laravel 12). Credenciales DB en historial de commits. CVE-2026-41452 sobreescribe el admin. Webshell PHP + path traversal en timer de root." },
+  { name:"Takeoff", os:"Linux", diff:"Medium", price:8, tags:["SSTI","Go Templates","JWT Forging","n8n","Container Escape"], desc:"Go Echo + n8n. SSTI en PDFs de tarjetas de embarque lee /proc/self/environ y filtra secreto HMAC. JWT forging â RCE como www-data â escape de contenedor vÃ­a bind mount." },
+  { name:"AirSnacks", os:"Linux", diff:"Medium", price:8, tags:["BCBP SQLi","PostgreSQL","COPY TO PROGRAM","X11 Escape","CSV Injection"], desc:"Kiosco duty-free con PostgreSQL. SQLi en validaciÃ³n de tarjeta BCBP permite COPY TO PROGRAM. Escape vÃ­a X11 XTEST. Escalada con CSV injection en fichero procesado como root." },
+  { name:"Danglingtree", os:"Windows", diff:"Medium", price:8, tags:["ADCS ESC1","Windows Server 2025","Schannel","DCSync"], desc:"Windows Server 2025 AD DC. SMB null expone PDF con credenciales. ADCS ESC1 + bypass de clock skew vÃ­a Schannel sobre LDAPS. DCSync completo del dominio." },
+  { name:"Scaffold", os:"Windows", diff:"Hard", price:12, tags:["ADCS ESC1","MSI Signing","IIS","Deploy Engine","SYSTEM"], desc:"AD con IIS, MDT Monitor y ADCS. ESC1 emite cert de code-signing. MSI malicioso firmado y subido al portal IIS. El Deploy Engine lo ejecuta como NT AUTHORITY\\SYSTEM." },
+  { name:"Checkpoint", os:"Windows", diff:"Hard", price:12, tags:["Malicious VSIX","BadSuccessor","dMSA","Memory Forensics","Domain Admin"], desc:"Windows Server 2022 AD. ExtensiÃ³n VS Code maliciosa en DevDrop. BadSuccessor crea dMSA que hereda privilegios de svc_deploy. Volatility3 sobre dump VMware â pass-the-hash a DA." },
+  { name:"HTB Airport", os:"Linux", diff:"Hard", price:12, tags:["Spring Boot","ClickHouse","XXE","Kafka","Actuator Heapdump"], desc:"API gateway Spring Boot + ClickHouse + Kafka. /actuator/heapdump filtra credenciales. XXE en parser AIDX. Snapshot Kopia restaura logs con contraseÃ±a ClickHouse. Payload Python ejecutado como root por timer systemd." },
+  { name:"Layover", os:"Linux", diff:"Hard", price:12, tags:["WiFi Capture","Craft CMS","Deserialization RCE","RDP Pivot","Yii2 Gadget"], desc:"SesiÃ³n RDP a jumpbox con monitorizaciÃ³n WiFi. Captura en claro filtra credenciales Craft CMS. Gadget Yii2 AttributeTypecastBehavior â RCE como www-data. Clave Craft descifra contraseÃ±a SMTP." }
+];
+
+const EMAIL = "105846321mid@protonmail.com";
+const total = machines.reduce((s,m)=>s+m.price,0);
+const bundle = 74;
 ---
-<Base title="Write-ups" description="Write-ups de máquinas retiradas de Hack The Box.">
-  <h1>Write-ups</h1>
-  <p class="lede">Solo publico máquinas retiradas. Cada write-up cierra con las mitigaciones y su medida del ENS.</p>
-  <ul class="list">
-    {posts.map((p) => (
-      <li><a href={p.url}>
-        <span class="t">{p.frontmatter.title}</span>
-        <span class="m">{p.frontmatter.os}, {p.frontmatter.difficulty}</span>
-        <span class="d">{p.frontmatter.description} Publicado el {fmt(p.frontmatter.date)}.</span>
-      </a></li>
+
+<Base title="Writeups â Raptor Reports">
+
+<div class="wr-wrap">
+
+  <!-- HERO -->
+  <section class="wr-hero">
+    <p class="wr-eyebrow">AI pentesting reports Â· HackTheBox</p>
+    <h1 class="wr-h1">Full attack chains.<br/><span>No fluff.</span></h1>
+    <p class="wr-sub">12 mÃ¡quinas de HackTheBox documentadas por el agente Raptor AI â desde recon hasta root o SYSTEM. Entregadas en PDF, pago en cripto.</p>
+    <div class="wr-stats">
+      <div><b>12</b><span>mÃ¡quinas</span></div>
+      <div><b style="color:#F85149">100%</b><span>compromise rate</span></div>
+      <div><b style="color:#58A6FF">â¿ Î É±</b><span>BTC Â· ETH Â· XMR</span></div>
+      <div><b style="color:#3FB950">&lt;24h</b><span>entrega</span></div>
+    </div>
+  </section>
+
+  <!-- BUNDLE -->
+  <div class="wr-bundle">
+    <div>
+      <strong>Pack completo â 12 writeups</strong>
+      <p>Ahorra un 30% con todos los writeups de una vez. Ideal para OSCP / CPTS.</p>
+    </div>
+    <div class="wr-bprice">
+      <s>${total} individually</s>
+      <big>${bundle}</big>
+      <button class="wr-btn" onclick="wrOpenModal('Pack completo (12 writeups)',{bundle:true},74)">Conseguir pack</button>
+    </div>
+  </div>
+
+  <!-- FILTER -->
+  <div class="wr-fbar">
+    <span id="wr-count">12 writeups</span>
+    <div class="wr-filters">
+      <button class="wr-f on" onclick="wrFilter('all',this)">Todo</button>
+      <button class="wr-f" onclick="wrFilter('Windows',this)">Windows</button>
+      <button class="wr-f" onclick="wrFilter('Linux',this)">Linux</button>
+      <button class="wr-f" onclick="wrFilter('Easy',this)">Easy</button>
+      <button class="wr-f" onclick="wrFilter('Medium',this)">Medium</button>
+      <button class="wr-f" onclick="wrFilter('Hard',this)">Hard</button>
+    </div>
+  </div>
+
+  <!-- LIST -->
+  <div id="wr-list"></div>
+
+  <!-- HOW -->
+  <section class="wr-how">
+    <h2>CÃ³mo funciona</h2>
+    <div class="wr-steps">
+      <div><span class="wr-num">01</span><strong>Elige un writeup</strong><p>Filtra por OS o dificultad y pulsa "Conseguir PDF". Cada informe cubre la cadena completa: recon â explotaciÃ³n â privesc â limpieza.</p></div>
+      <div><span class="wr-num">02</span><strong>Solicita la direcciÃ³n</strong><p>Usamos una Ledger hardware wallet â cada pedido recibe una direcciÃ³n nueva. EnvÃ­anos tu email y te contestamos en horas con la direcciÃ³n.</p></div>
+      <div><span class="wr-num">03</span><strong>Paga y confirma</strong><p>EnvÃ­a el equivalente en BTC, ETH o XMR y contesta a nuestro email con el TXID. Verificamos on-chain manualmente.</p></div>
+      <div><span class="wr-num">04</span><strong>Recibe el PDF</strong><p>El informe completo llega a tu correo en menos de 24 h â cadena de ataque, comandos, evidencias y notas de remediaciÃ³n.</p></div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section class="wr-faq">
+    <h2>FAQ</h2>
+    {[
+      ["Â¿QuÃ© contiene cada informe?","Reporte de pentest auto-generado por INSIDER-PENTAI con el agente Raptor. Incluye: resumen ejecutivo, declaraciÃ³n de scope, herramientas ejecutadas, todas las vulnerabilidades (con CVSS), cadena de ataque paso a paso, decision trail, plan de remediaciÃ³n y artefactos capturados. Entre 40 y 200 pÃ¡ginas segÃºn la mÃ¡quina."],
+      ["Â¿Por quÃ© usÃ¡is direcciones nuevas para cada pago?","Usamos una Ledger hardware wallet que deriva una direcciÃ³n nueva por transacciÃ³n como buena prÃ¡ctica. Esto hace las transacciones no vinculables y protege tu privacidad. Generamos la direcciÃ³n en el dispositivo y te la mandamos por email."],
+      ["Â¿QuÃ© criptomonedas aceptÃ¡is?","Bitcoin (BTC), Ethereum (ETH) y Monero (XMR). Menciona tu preferencia en el email de solicitud."],
+      ["Â¿CuÃ¡nto tarda la entrega?","Menos de 24 h desde que confirmamos el pago. En la prÃ¡ctica, la mayorÃ­a de pedidos se entregan en pocas horas."],
+      ["Â¿EstÃ¡n las mÃ¡quinas retiradas?","Publicamos writeups solo de mÃ¡quinas retiradas o con permiso explÃ­cito, respetando las normas de HackTheBox."],
+      ["Â¿Puedo compartir el PDF?","Cada compra es una licencia monousuario. Si necesitas una licencia de equipo, escrÃ­benos."],
+    ].map(([q,a]) => (
+      <details class="wr-faq-item">
+        <summary>{q}</summary>
+        <p>{a}</p>
+      </details>
     ))}
-  </ul>
+  </section>
+
+</div>
+
+<!-- MODAL -->
+<div class="wr-overlay" id="wr-overlay">
+  <div class="wr-modal">
+    <button class="wr-mclose" onclick="wrCloseModal()">â</button>
+    <div id="wr-mbody">
+      <p class="wr-mtitle">Conseguir writeup â <span id="wr-mname" style="color:#58A6FF"></span></p>
+      <p class="wr-msub">Usamos Ledger â generamos una direcciÃ³n nueva por pedido. Rellena tu email y te contestamos en horas con la direcciÃ³n de pago.</p>
+      <div class="wr-mbox">
+        <span>Precio total</span>
+        <strong id="wr-mprice"></strong>
+      </div>
+      <ol class="wr-msteps">
+        <li>Rellena tu email y pulsa <b>Enviar solicitud</b>.</li>
+        <li>Te contestamos con una direcciÃ³n BTC, ETH o XMR (indÃ­canos cuÃ¡l prefieres en las notas).</li>
+        <li>EnvÃ­a el equivalente en cripto y contesta con el TXID.</li>
+        <li>Verificamos on-chain y te mandamos el PDF. Listo.</li>
+      </ol>
+      <label>Email de entrega</label>
+      <input type="email" id="wr-email" placeholder="tu@email.com" />
+      <label>Crypto preferida y notas (opcional)</label>
+      <input type="text" id="wr-notes" placeholder="ej. BTC Â· preparando OSCP" />
+      <button class="wr-btn wr-submit" onclick="wrSubmit()">Enviar solicitud â</button>
+    </div>
+    <div class="wr-success" id="wr-success">
+      <div>âï¸</div>
+      <h3>Â¡Solicitud enviada!</h3>
+      <p>Revisa tu email â te contestamos con la direcciÃ³n de pago en pocas horas.<br/>AÃ±ade <b>{EMAIL}</b> a tus contactos para que no caiga en spam.</p>
+    </div>
+  </div>
+</div>
+
 </Base>
+
+<style>
+:root{--wr-bg:#07090F;--wr-s1:#0D1117;--wr-s2:#161B22;--wr-border:#21262D;--wr-t:#E6EDF3;--wr-t2:#8B949E;--wr-t3:#3D4452;--wr-blue:#58A6FF;--wr-bluebtn:#1F6FEB;--wr-green:#3FB950;--wr-amber:#D29922;--wr-red:#F85149;--wr-purple:#BC8CFF}
+.wr-wrap{max-width:860px;margin:0 auto;padding:0 1.25rem 4rem;font-family:system-ui,-apple-system,sans-serif;color:var(--wr-t)}
+.wr-hero{padding:3rem 0 2.5rem}
+.wr-eyebrow{font-size:.72rem;color:var(--wr-blue);letter-spacing:.05em;margin-bottom:1rem;font-family:monospace}
+.wr-h1{font-size:clamp(1.75rem,4vw,2.75rem);font-weight:700;letter-spacing:-.025em;margin:.5rem 0 1rem;line-height:1.15}
+.wr-h1 span{color:var(--wr-blue)}
+.wr-sub{color:var(--wr-t2);font-size:.93rem;line-height:1.75;max-width:50ch;margin:0 0 2rem}
+.wr-stats{display:flex;flex-wrap:wrap;gap:1.75rem;border-top:1px solid var(--wr-border);padding-top:1.75rem}
+.wr-stats div{display:flex;flex-direction:column;gap:.2rem}
+.wr-stats b{font-size:1.5rem;font-weight:700;line-height:1}
+.wr-stats span{font-size:.73rem;color:var(--wr-t2)}
+.wr-bundle{background:linear-gradient(130deg,rgba(31,111,235,.12),rgba(188,140,255,.07));border:1px solid rgba(31,111,235,.25);border-radius:10px;padding:1.25rem 1.5rem;display:flex;align-items:center;justify-content:space-between;gap:1.5rem;margin-bottom:2rem}
+.wr-bundle strong{display:block;margin-bottom:.25rem}
+.wr-bundle p{font-size:.83rem;color:var(--wr-t2);margin:0}
+.wr-bprice{flex-shrink:0;text-align:right}
+.wr-bprice s{font-size:.75rem;color:var(--wr-t3);display:block}
+.wr-bprice big{font-size:1.75rem;font-weight:700;color:var(--wr-blue);display:block;line-height:1.1}
+.wr-fbar{display:flex;align-items:center;justify-content:space-between;border-top:1px solid var(--wr-border);border-bottom:1px solid var(--wr-border);padding:.65rem 0;margin-bottom:0;gap:1rem;flex-wrap:wrap}
+#wr-count{font-size:.73rem;color:var(--wr-t3)}
+.wr-filters{display:flex;gap:.35rem;flex-wrap:wrap}
+.wr-f{border:1px solid var(--wr-border);background:transparent;color:var(--wr-t2);border-radius:4px;padding:.2rem .55rem;font-size:.73rem;cursor:pointer;transition:all .15s}
+.wr-f:hover,.wr-f.on{background:var(--wr-s2);color:var(--wr-t);border-color:var(--wr-blue)}
+#wr-list{margin-bottom:4rem}
+.wr-row{display:grid;grid-template-columns:175px 1fr 110px;gap:1.25rem;align-items:start;padding:1.35rem 0;border-bottom:1px solid var(--wr-border)}
+.wr-mname-t{font-size:1.05rem;font-weight:600;margin-bottom:.45rem}
+.wr-badges{display:flex;gap:.3rem;flex-wrap:wrap}
+.wr-badge{font-size:.62rem;padding:.15rem .4rem;border-radius:3px;font-weight:500}
+.b-os{background:rgba(88,166,255,.1);color:var(--wr-blue);border:1px solid rgba(88,166,255,.2)}
+.b-easy{background:rgba(63,185,80,.1);color:var(--wr-green);border:1px solid rgba(63,185,80,.2)}
+.b-med{background:rgba(210,153,34,.1);color:var(--wr-amber);border:1px solid rgba(210,153,34,.2)}
+.b-hard{background:rgba(248,81,73,.1);color:var(--wr-red);border:1px solid rgba(248,81,73,.2)}
+.wr-desc{font-size:.85rem;color:var(--wr-t2);line-height:1.65;margin-bottom:.65rem}
+.wr-tags{display:flex;flex-wrap:wrap;gap:.3rem}
+.wr-tag{font-family:monospace;font-size:.62rem;padding:.15rem .4rem;border-radius:3px;background:rgba(188,140,255,.07);color:var(--wr-purple);border:1px solid rgba(188,140,255,.15)}
+.wr-pcol{display:flex;flex-direction:column;align-items:flex-end;gap:.55rem}
+.wr-price{font-size:1.2rem;font-weight:700}
+.wr-btn{background:var(--wr-bluebtn);color:#fff;border:none;border-radius:6px;padding:.4rem .8rem;font-size:.78rem;font-weight:600;cursor:pointer;transition:background .15s;white-space:nowrap}
+.wr-btn:hover{background:#2680ff}
+.wr-how{border-top:1px solid var(--wr-border);padding:3.5rem 0 4rem}
+.wr-how h2,.wr-faq h2{font-size:1.25rem;font-weight:600;margin-bottom:2rem}
+.wr-steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:1.75rem}
+.wr-steps>div{display:flex;flex-direction:column;gap:.5rem}
+.wr-num{font-family:monospace;font-size:.68rem;color:var(--wr-blue);background:rgba(31,111,235,.1);border:1px solid rgba(31,111,235,.2);border-radius:5px;width:28px;height:28px;display:grid;place-items:center}
+.wr-steps strong{font-size:.9rem}
+.wr-steps p{font-size:.82rem;color:var(--wr-t2);line-height:1.6;margin:0}
+.wr-faq{border-top:1px solid var(--wr-border);padding:3.5rem 0 4rem}
+.wr-faq-item{border:1px solid var(--wr-border);border-radius:7px;margin-bottom:.4rem;overflow:hidden}
+.wr-faq-item summary{padding:.9rem 1.1rem;font-size:.88rem;font-weight:500;cursor:pointer;list-style:none;display:flex;justify-content:space-between}
+.wr-faq-item summary::after{content:"â¾";color:var(--wr-t2);transition:transform .2s}
+.wr-faq-item[open] summary::after{transform:rotate(180deg)}
+.wr-faq-item p{padding:.8rem 1.1rem 1rem;font-size:.84rem;color:var(--wr-t2);line-height:1.7;margin:0;border-top:1px solid var(--wr-border)}
+.wr-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.75);backdrop-filter:blur(6px);z-index:9999;align-items:center;justify-content:center;padding:1rem}
+.wr-overlay.open{display:flex}
+.wr-modal{background:var(--wr-s2);border:1px solid var(--wr-border);border-radius:12px;width:100%;max-width:460px;padding:1.6rem;position:relative;max-height:calc(100vh - 2rem);overflow-y:auto}
+.wr-mclose{position:absolute;top:.8rem;right:.8rem;background:none;border:none;color:var(--wr-t2);font-size:1rem;cursor:pointer;padding:.3rem .4rem;border-radius:4px}
+.wr-mclose:hover{background:var(--wr-border)}
+.wr-mtitle{font-size:1.05rem;font-weight:600;margin-bottom:.35rem}
+.wr-msub{font-size:.8rem;color:var(--wr-t2);margin-bottom:1.25rem;line-height:1.6}
+.wr-mbox{background:var(--wr-s1);border:1px solid var(--wr-border);border-radius:7px;padding:.75rem 1rem;display:flex;align-items:center;justify-content:space-between;margin-bottom:1.1rem}
+.wr-mbox span{font-size:.75rem;color:var(--wr-t2)}
+.wr-mbox strong{font-size:1.3rem;font-weight:700}
+.wr-msteps{margin:0 0 1.1rem;padding-left:1.25rem;display:flex;flex-direction:column;gap:.4rem}
+.wr-msteps li{font-size:.8rem;color:var(--wr-t2);line-height:1.5}
+.wr-modal label{display:block;font-size:.75rem;color:var(--wr-t2);margin-bottom:.35rem}
+.wr-modal input{width:100%;background:var(--wr-s1);border:1px solid var(--wr-border);border-radius:5px;padding:.55rem .75rem;color:var(--wr-t);font-size:.85rem;outline:none;transition:border-color .15s;margin-bottom:.85rem}
+.wr-modal input:focus{border-color:var(--wr-blue)}
+.wr-submit{width:100%;padding:.7rem}
+.wr-success{display:none;text-align:center;padding:1.5rem 0 .5rem}
+.wr-success.show{display:block}
+.wr-success div{font-size:2rem;margin-bottom:.u5rem}
+.wr-success h3{font-size:1rem;font-weight:600;margin-bottom:.5rem}
+.wr-success p{font-size:.82rem;color:var(--wr-t2);line-height:1.65}
+@media(max-width:620px){.wr-row{grid-template-columns:1fr;gap:.75rem}.wr-pcol{flex-direction:row;align-items:center;justify-content:space-between}.wr-bundle{flex-direction:column;align-items:flex-start}.wr-bprice{text-align:left}}
+</style>
+function wrFilter(v,btn){document.querySelectorAll('.wr-f').forEach(b=>b.classList.remove('on'));btn.classList.add('on');render(v)}
+window.wrFilter=wrFilter;
+
+let _m='',_p=0;
+function wrOpenModal(m,data,p){
+  _m=m;_p=p;
+  document.getElementById('wr-mname').textContent=m;
+  document.getElementById('wr-mprice').textContent='$'+p+' USD';
+  document.getElementById('wr-mbody').style.display='';
+  document.getElementById('wr-success').classList.remove('show');
+  document.getElementById('wr-email').value='';
+  document.getElementById('wr-notes').value='';
+  document.getElementById('wr-overlay').classList.add('open');
+  document.body.style.overflow='hidden';
+}
+window.wrOpenModal=wrOpenModal;
+function wrCloseModal(){document.getElementById('wr-overlay').classList.remove('open');document.body.style.overflow='';}
+window.wrCloseModal=wrCloseModal;
+document.getElementById('wr-overlay').addEventListener('click',e=>{if(e.target===e.currentTarget)wrCloseModal()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')wrCloseModal()});
+function wrSubmit(){
+  const email=document.getElementById('wr-email').value.trim();
+  const notes=document.getElementById('wr-notes').value.trim();
+  if(!email){alert('Introduce tu email.');return;}
+  const sub=encodeURIComponent('[Raptor Reports] Solicitud: '+_m+' ($'+_p+')');
+  const body=encodeURIComponent('Writeup: '+_m+'\nPrecio: $'+_p+' USD\nEmail de entrega: '+email+(notes?'\nNotas: '+notes:'')+'\n\n--- Por favor responde con una direcciÃ³n de pago. ---');
+  document.getElementById('wr-mbody').style.display='none';
+  document.getElementById('wr-success').classList.add('show');
+  setTimeout(()=>{window.location.href='mailto:'+EMAIL+'?subject='+sub+'&body='+body},600);
+}
+window.wrSubmit=wrSubmit;
+</script>
