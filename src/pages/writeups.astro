@@ -208,6 +208,7 @@ const bundle = 74;
 </style>
 
 <script type="application/json" id="wr-data" set:html={JSON.stringify({machines, EMAIL})}></script>
+<script>
 const {machines, EMAIL} = JSON.parse(document.getElementById('wr-data').textContent);
 function dc(d){return d==='Easy'?'b-easy':d==='Medium'?'b-med':'b-hard'}
 function render(f){
