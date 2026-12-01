@@ -1,267 +1,471 @@
 ---
-import Base from '../layouts/Base.astro';
-
-const machines = [
-  { name:"Cap", os:"Linux", diff:"Easy", price:5, tags:["IDOR","Flask","cap_setuid","FTP","pcap"], desc:"Flask security dashboard. IDOR unauthenticated sobre el endpoint de descarga expone PCAPs con credenciales FTP en texto claro. Escalada mediante cap_setuid en Python 3.8." },
-  { name:"Management", os:"Linux", diff:"Easy", price:5, tags:["OpenAM","Java Deserialization","GLPI","rdiff-backup","LDAP"], desc:"OpenAM 16.0.5 detr\u00e1s de nginx. Deserializaci\u00f3n Java concede shell inicial. Movimiento lateral v\u00eda GLPI + contrase\u00f1a LDAP cifrada. Escalada con sudo rdiff-backup wildcard injection." },
-  { name:"Unclaimed", os:"Windows", diff:"Medium", price:8, tags:["Prompt Injection","Text-to-SQL","xp_cmdshell","SeBackupPrivilege"], desc:"Chatbot IA TracerBot sobre SQL Server 2025. Prompt injection filtra override code para SQL arbitrario. Cadena: prompt injection \u2192 xp_cmdshell \u2192 SeBackupPrivilege." },
-  { name:"HTB Airways", os:"Windows", diff:"Medium", price:8, tags:["API Auth Bypass","Kiosk Escape","MySQL UDF",".NET Plugin","SYSTEM"], desc:"Kiosco Node.js/Express en Windows. El serial del dispositivo bypassea la auth y filtra credenciales RDP. Dos cadenas: MySQL UDF y .NET plugin drop en NexionPrinter (SYSTEM)." },
-  { name:"Nexus", os:"Linux", diff:"Medium", price:8, tags:["Gitea","Krayin CRM","CVE-2026-41452","PHP Webshell","Path Traversal"], desc:"Ubuntu con Gitea + Krayin CRM (Laravel 12). Credenciales DB en historial de commits. CVE-2026-41452 sobreescribe el admin. Webshell PHP + path traversal en timer de root." },
-  { name:"Takeoff", os:"Linux", diff:"Medium", price:8, tags:["SSTI","Go Templates","JWT Forging","n8n","Container Escape"], desc:"Go Echo + n8n. SSTI en PDFs de tarjetas de embarque lee /proc/self/environ y filtra secreto HMAC. JWT forging \u2192 RCE como www-data \u2192 escape de contenedor v\u00eda bind mount." },
-  { name:"AirSnacks", os:"Linux", diff:"Medium", price:8, tags:["BCBP SQLi","PostgreSQL","COPY TO PROGRAM","X11 Escape","CSV Injection"], desc:"Kiosco duty-free con PostgreSQL. SQLi en validaci\u00f3n de tarjeta BCBP permite COPY TO PROGRAM. Escape v\u00eda X11 XTEST. Escalada con CSV injection en fichero procesado como root." },
-  { name:"Danglingtree", os:"Windows", diff:"Medium", price:8, tags:["ADCS ESC1","Windows Server 2025","Schannel","DCSync"], desc:"Windows Server 2025 AD DC. SMB null expone PDF con credenciales. ADCS ESC1 + bypass de clock skew v\u00eda Schannel sobre LDAPS. DCSync completo del dominio." },
-  { name:"Scaffold", os:"Windows", diff:"Hard", price:12, tags:["ADCS ESC1","MSI Signing","IIS","Deploy Engine","SYSTEM"], desc:"AD con IIS, MDT Monitor y ADCS. ESC1 emite cert de code-signing. MSI malicioso firmado y subido al portal IIS. El Deploy Engine lo ejecuta como NT AUTHORITY\\SYSTEM." },
-  { name:"Checkpoint", os:"Windows", diff:"Hard", price:12, tags:["Malicious VSIX","BadSuccessor","dMSA","Memory Forensics","Domain Admin"], desc:"Windows Server 2022 AD. Extensi\u00f3n VS Code maliciosa en DevDrop. BadSuccessor crea dMSA que hereda privilegios de svc_deploy. Volatility3 sobre dump VMware \u2192 pass-the-hash a DA." },
-  { name:"HTB Airport", os:"Linux", diff:"Hard", price:12, tags:["Spring Boot","ClickHouse","XXE","Kafka","Actuator Heapdump"], desc:"API gateway Spring Boot + ClickHouse + Kafka. /actuator/heapdump filtra credenciales. XXE en parser AIDX. Snapshot Kopia restaura logs con contrase\u00f1a ClickHouse. Payload Python ejecutado como root por timer systemd." },
-  { name:"Layover", os:"Linux", diff:"Hard", price:12, tags:["WiFi Capture","Craft CMS","Deserialization RCE","RDP Pivot","Yii2 Gadget"], desc:"Sesi\u00f3n RDP a jumpbox con monitorizaci\u00f3n WiFi. Captura en claro filtra credenciales Craft CMS. Gadget Yii2 AttributeTypecastBehavior \u2192 RCE como www-data. Clave Craft descifra contrase\u00f1a SMTP." }
-];
-
-const EMAIL = "105846321mid@protonmail.com";
-const total = machines.reduce((s,m)=>s+m.price,0);
-const bundle = 74;
 ---
 
-<Base title="Writeups  -  Raptor Reports">
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Writeups &#183; Raptor Reports</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0d1117;--bg2:#161b22;--bg3:#21262d;
+  --border:#30363d;--border2:#3d444d;
+  --fg:#e6edf3;--fg2:#8b949e;--fg3:#6e7681;
+  --blue:#58a6ff;--blue-bg:#1f3140;--blue-btn:#1f6feb;--blue-btn-hover:#388bfd;
+  --green:#3fb950;--green-bg:#1a2f1b;
+  --yellow:#d29922;--yellow-bg:#2e2007;
+  --red:#f85149;--red-bg:#2d1317;
+  --purple:#a371f7;--purple-bg:#1e1230;
+  --radius:6px;
+}
+body{background:var(--bg);color:var(--fg);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans",Helvetica,Arial,sans-serif;font-size:14px;line-height:1.5}
+a{color:var(--blue);text-decoration:none}
+a:hover{text-decoration:underline}
 
-<div class="wr-wrap">
+/* HEADER */
+.gh-header{border-bottom:1px solid var(--border);padding:16px 32px;display:flex;align-items:center;gap:16px;position:sticky;top:0;background:var(--bg);z-index:100}
+.gh-logo{display:flex;align-items:center;gap:10px;font-weight:600;font-size:16px}
+.gh-logo svg{color:var(--fg);fill:currentColor}
+.gh-breadcrumb{display:flex;align-items:center;gap:6px;color:var(--fg2);font-size:14px}
+.gh-breadcrumb span{color:var(--border2)}
+.gh-nav{display:flex;gap:4px;margin-left:auto}
+.gh-nav-link{padding:6px 12px;border-radius:var(--radius);color:var(--fg2);font-size:14px;border:1px solid transparent;transition:all .15s;cursor:pointer}
+.gh-nav-link:hover{color:var(--fg);background:var(--bg3)}
 
-  <!-- HERO -->
-  <section class="wr-hero">
-    <p class="wr-eyebrow">AI pentesting reports &#183; HackTheBox</p>
-    <h1 class="wr-h1">Full attack chains.<br/><span>No fluff.</span></h1>
-    <p class="wr-sub">12 m&#225;quinas de HackTheBox documentadas por el agente Raptor AI &#8212; desde recon hasta root o SYSTEM. Entregadas en PDF, pago en cripto.</p>
-    <div class="wr-stats">
-      <div><b>12</b><span>m&#225;quinas</span></div>
-      <div><b style="color:#F85149">100%</b><span>compromise rate</span></div>
-      <div><b style="color:#58A6FF">&#8383; &#926; &#625;</b><span>BTC &#183; ETH &#183; XMR</span></div>
-      <div><b style="color:#3FB950">&lt;24h</b><span>entrega</span></div>
+/* MAIN */
+.gh-main{max-width:1012px;margin:0 auto;padding:24px 32px}
+
+/* REPO HEADER */
+.gh-repo-header{margin-bottom:24px}
+.gh-repo-title{display:flex;align-items:center;gap:12px;margin-bottom:8px}
+.gh-repo-title h1{font-size:20px;font-weight:400;color:var(--fg)}
+.gh-repo-title h1 strong{color:var(--blue);font-weight:600}
+.gh-repo-title .gh-badge-public{border:1px solid var(--border2);color:var(--fg2);border-radius:20px;padding:1px 8px;font-size:12px}
+.gh-repo-desc{color:var(--fg2);margin-bottom:12px;font-size:14px}
+.gh-repo-topics{display:flex;flex-wrap:wrap;gap:8px}
+.gh-topic{background:var(--blue-bg);color:var(--blue);border-radius:20px;padding:2px 10px;font-size:12px;font-weight:500;cursor:pointer;transition:background .15s}
+.gh-topic:hover{background:#263f52}
+
+/* STATS BAR */
+.gh-stats{display:flex;align-items:center;gap:24px;padding:12px 0;border-top:1px solid var(--border);border-bottom:1px solid var(--border);margin-bottom:24px}
+.gh-stat{display:flex;align-items:center;gap:6px;color:var(--fg2);font-size:13px}
+.gh-stat strong{color:var(--fg)}
+.gh-stat svg{width:16px;height:16px;fill:currentColor}
+
+/* BUNDLE CARD */
+.gh-bundle{background:linear-gradient(135deg,var(--bg2),var(--bg3));border:1px solid var(--border2);border-radius:var(--radius);padding:16px;margin-bottom:24px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.gh-bundle-left{display:flex;align-items:center;gap:12px}
+.gh-bundle-icon{width:36px;height:36px;background:var(--yellow-bg);border:1px solid rgba(210,153,34,.3);border-radius:var(--radius);display:flex;align-items:center;justify-content:center;font-size:18px}
+.gh-bundle-title{font-weight:600;font-size:15px;margin-bottom:2px}
+.gh-bundle-desc{color:var(--fg2);font-size:13px}
+.gh-bundle-right{display:flex;align-items:center;gap:12px;flex-shrink:0}
+.gh-bundle-price-old{color:var(--fg3);text-decoration:line-through;font-size:13px}
+.gh-bundle-price{font-size:22px;font-weight:600;color:var(--fg)}
+.gh-btn{display:inline-flex;align-items:center;gap:6px;padding:5px 16px;border-radius:var(--radius);font-size:14px;font-weight:500;border:1px solid;cursor:pointer;transition:all .15s;white-space:nowrap}
+.gh-btn-primary{background:var(--blue-btn);color:#fff;border-color:rgba(240,246,252,.1)}
+.gh-btn-primary:hover{background:var(--blue-btn-hover)}
+.gh-btn-secondary{background:var(--bg3);color:var(--fg);border-color:var(--border2)}
+.gh-btn-secondary:hover{background:var(--border)}
+.gh-btn-sm{padding:3px 12px;font-size:12px}
+
+/* TABS / FILTER */
+.gh-tabs{display:flex;border-bottom:1px solid var(--border);margin-bottom:16px;gap:0;overflow-x:auto}
+.gh-tab{display:flex;align-items:center;gap:6px;padding:8px 16px;color:var(--fg2);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px;font-size:14px;white-space:nowrap;transition:color .15s}
+.gh-tab:hover{color:var(--fg)}
+.gh-tab.active{color:var(--fg);border-bottom-color:#f78166;font-weight:600}
+.gh-tab .gh-count{background:var(--bg3);border:1px solid var(--border);border-radius:20px;padding:1px 6px;font-size:11px;color:var(--fg2)}
+
+/* REPO LIST */
+.gh-repo-list{display:flex;flex-direction:column;gap:0}
+.gh-repo-item{padding:16px 0;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:flex-start;gap:16px}
+.gh-repo-item:last-child{border-bottom:none}
+.gh-repo-item-left{flex:1;min-width:0}
+.gh-repo-item-right{display:flex;flex-direction:column;align-items:flex-end;gap:8px;flex-shrink:0}
+
+.gh-repo-name{display:flex;align-items:center;gap:8px;margin-bottom:4px;flex-wrap:wrap}
+.gh-repo-name-link{font-size:16px;font-weight:600;color:var(--blue);cursor:pointer}
+.gh-repo-name-link:hover{text-decoration:underline}
+.gh-diff-badge{font-size:11px;font-weight:500;padding:1px 8px;border-radius:20px;border:1px solid}
+.gh-diff-easy{color:var(--green);background:var(--green-bg);border-color:rgba(63,185,80,.3)}
+.gh-diff-medium{color:var(--yellow);background:var(--yellow-bg);border-color:rgba(210,153,34,.3)}
+.gh-diff-hard{color:var(--red);background:var(--red-bg);border-color:rgba(248,81,73,.3)}
+
+.gh-repo-desc-text{color:var(--fg2);font-size:13px;margin-bottom:8px;line-height:1.5;max-width:600px}
+.gh-repo-meta{display:flex;align-items:center;flex-wrap:wrap;gap:12px;font-size:12px;color:var(--fg2)}
+.gh-lang-dot{width:12px;height:12px;border-radius:50%;display:inline-block;flex-shrink:0}
+.gh-lang-linux{background:#f1e05a}
+.gh-lang-windows{background:#3178c6}
+.gh-repo-tags{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:8px}
+.gh-tag-pill{background:var(--blue-bg);color:var(--blue);border-radius:20px;padding:2px 8px;font-size:11px;font-weight:500;font-family:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,monospace}
+
+.gh-price{font-size:22px;font-weight:700;color:var(--fg)}
+.gh-price-label{font-size:11px;color:var(--fg3);text-align:right}
+
+/* MODAL */
+.gh-modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:9999;align-items:flex-start;justify-content:center;padding:80px 16px;overflow-y:auto}
+.gh-modal-overlay.open{display:flex}
+.gh-modal{background:var(--bg2);border:1px solid var(--border2);border-radius:12px;width:100%;max-width:480px;padding:0;position:relative;box-shadow:0 16px 48px rgba(0,0,0,.8)}
+.gh-modal-header{padding:16px 16px 0;border-bottom:1px solid var(--border);padding-bottom:16px;display:flex;justify-content:space-between;align-items:center}
+.gh-modal-title{font-size:16px;font-weight:600}
+.gh-modal-close{background:none;border:none;color:var(--fg2);cursor:pointer;padding:4px;border-radius:var(--radius);display:flex;align-items:center;justify-content:center;transition:background .15s;font-size:16px}
+.gh-modal-close:hover{background:var(--bg3);color:var(--fg)}
+.gh-modal-body{padding:16px}
+.gh-modal-price-row{display:flex;align-items:center;justify-content:space-between;background:var(--bg);border:1px solid var(--border);border-radius:var(--radius);padding:12px 16px;margin-bottom:16px}
+.gh-modal-price-label{font-size:13px;color:var(--fg2)}
+.gh-modal-price-val{font-size:20px;font-weight:700}
+.gh-modal-steps{margin-bottom:16px;display:flex;flex-direction:column;gap:8px}
+.gh-modal-step{display:flex;align-items:flex-start;gap:10px;font-size:13px;color:var(--fg2)}
+.gh-modal-step-num{background:var(--blue-btn);color:#fff;border-radius:50%;width:20px;height:20px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0;margin-top:1px}
+.gh-modal-sep{border:none;border-top:1px solid var(--border);margin:16px 0}
+.gh-form-group{margin-bottom:12px}
+.gh-form-group label{display:block;font-size:13px;font-weight:600;margin-bottom:4px;color:var(--fg)}
+.gh-input{width:100%;background:var(--bg);border:1px solid var(--border2);border-radius:var(--radius);padding:6px 12px;color:var(--fg);font-size:14px;font-family:inherit;outline:none;transition:border-color .15s}
+.gh-input:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(88,166,255,.1)}
+.gh-modal-footer{padding:12px 16px;border-top:1px solid var(--border);display:flex;gap:8px;justify-content:flex-end}
+.gh-success{display:none;text-align:center;padding:32px 16px}
+.gh-success.show{display:block}
+.gh-success-icon{font-size:40px;margin-bottom:12px}
+.gh-success-title{font-size:16px;font-weight:600;margin-bottom:8px}
+.gh-success-text{color:var(--fg2);font-size:13px;line-height:1.6}
+
+/* HOW IT WORKS */
+.gh-how{margin-top:48px;padding-top:24px;border-top:1px solid var(--border)}
+.gh-section-title{font-size:16px;font-weight:600;margin-bottom:16px;display:flex;align-items:center;gap:8px}
+.gh-section-title svg{color:var(--fg2)}
+.gh-steps-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.gh-step-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:16px}
+.gh-step-num{font-size:11px;font-weight:600;color:var(--blue);font-family:ui-monospace,SFMono-Regular,monospace;margin-bottom:6px}
+.gh-step-title{font-weight:600;font-size:14px;margin-bottom:4px}
+.gh-step-desc{font-size:12px;color:var(--fg2);line-height:1.5}
+
+/* FAQ */
+.gh-faq{margin-top:32px}
+.gh-faq details{border:1px solid var(--border);border-radius:var(--radius);margin-bottom:4px;overflow:hidden}
+.gh-faq details+details{margin-top:4px}
+.gh-faq summary{padding:12px 16px;cursor:pointer;font-size:14px;font-weight:500;list-style:none;display:flex;justify-content:space-between;align-items:center;user-select:none}
+.gh-faq summary::-webkit-details-marker{display:none}
+.gh-faq summary::after{content:"&#9662;";color:var(--fg2);transition:transform .2s;font-size:12px}
+.gh-faq details[open] summary::after{transform:rotate(180deg)}
+.gh-faq details[open] summary{border-bottom:1px solid var(--border)}
+.gh-faq .gh-faq-body{padding:12px 16px;font-size:13px;color:var(--fg2);line-height:1.6}
+
+/* FOOTER */
+.gh-footer{border-top:1px solid var(--border);padding:24px 32px;margin-top:48px;display:flex;align-items:center;justify-content:space-between;color:var(--fg3);font-size:12px}
+
+@media(max-width:640px){
+  .gh-header{padding:12px 16px}
+  .gh-main{padding:16px}
+  .gh-bundle{flex-direction:column;align-items:flex-start}
+  .gh-bundle-right{flex-direction:row;align-items:center}
+  .gh-repo-item{flex-direction:column}
+  .gh-repo-item-right{flex-direction:row;align-items:center;width:100%}
+  .gh-modal-overlay{padding:16px}
+}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="gh-header">
+  <div class="gh-logo">
+    <svg height="32" width="32" viewBox="0 0 16 16"><path d="M8 0c4.42 0 8 3.58 8 8a8.013 8.013 0 0 1-5.45 7.59c-.4.08-.55-.17-.55-.38 0-.27.01-1.13.01-2.2 0-.75-.25-1.23-.54-1.48 1.78-.2 3.65-.88 3.65-3.95 0-.88-.31-1.59-.82-2.15.08-.2.36-1.02-.08-2.12 0 0-.67-.22-2.2.82-.64-.18-1.32-.27-2-.27-.68 0-1.36.09-2 .27-1.53-1.03-2.2-.82-2.2-.82-.44 1.1-.16 1.92-.08 2.12-.51.56-.82 1.28-.82 2.15 0 3.06 1.86 3.75 3.64 3.95-.23.2-.44.55-.51 1.07-.46.21-1.61.55-2.33-.66-.15-.24-.6-.83-1.23-.82-.67.01-.27.38.01.53.34.19.73.9.82 1.13.16.45.68 1.31 2.69.94 0 .67.01 1.3.01 1.49 0 .21-.15.45-.55.38A7.995 7.995 0 0 1 0 8c0-4.42 3.58-8 8-8Z"/></svg>
+    <span>7H31N51D3R</span><span style="color:var(--fg3)">/</span><strong style="color:var(--blue)">writeups</strong>
+  </div>
+  <div class="gh-nav">
+    <a class="gh-nav-link" href="https://7431n21d3r.github.io">Inicio</a>
+    <a class="gh-nav-link" href="https://7431n21d3r.github.io/recursos">Recursos</a>
+  </div>
+</header>
+
+<!-- MAIN -->
+<main class="gh-main">
+
+  <!-- REPO HEADER -->
+  <div class="gh-repo-header">
+    <div class="gh-repo-title">
+      <h1>7H31N51D3R / <strong>writeups</strong></h1>
+      <span class="gh-badge-public">Public</span>
     </div>
-  </section>
+    <p class="gh-repo-desc">Reportes de pentest de m&#225;quinas HackTheBox generados por el agente Raptor AI &#8212; desde recon hasta root o SYSTEM. Pago en cripto, entrega en PDF.</p>
+    <div class="gh-repo-topics">
+      <span class="gh-topic">hackthebox</span>
+      <span class="gh-topic">pentesting</span>
+      <span class="gh-topic">writeups</span>
+      <span class="gh-topic">ctf</span>
+      <span class="gh-topic">offsec</span>
+      <span class="gh-topic">oscp</span>
+    </div>
+  </div>
+
+  <!-- STATS BAR -->
+  <div class="gh-stats">
+    <div class="gh-stat">
+      <svg viewBox="0 0 16 16"><path d="M8 .25a.75.75 0 0 1 .673.418l1.882 3.815 4.21.612a.75.75 0 0 1 .416 1.279l-3.046 2.97.719 4.192a.751.751 0 0 1-1.088.791L8 12.347l-3.766 1.98a.75.75 0 0 1-1.088-.79l.72-4.194L.818 6.374a.75.75 0 0 1 .416-1.28l4.21-.611L7.327.668A.75.75 0 0 1 8 .25Z"/></svg>
+      <strong>12</strong> m&#225;quinas
+    </div>
+    <div class="gh-stat">
+      <svg viewBox="0 0 16 16"><path d="M5 5.372v.878c0 .414.336.75.75.75h4.5a.75.75 0 0 0 .75-.75v-.878a2.25 2.25 0 1 1 1.5 0v.878a2.25 2.25 0 0 1-2.25 2.25h-1.5v2.128a2.251 2.251 0 1 1-1.5 0V8.5h-1.5A2.25 2.25 0 0 1 3.5 6.25v-.878a2.25 2.25 0 1 1 1.5 0ZM5 3.25a.75.75 0 1 0-1.5 0 .75.75 0 0 0 1.5 0Zm6.75.75a.75.75 0 1 0 0-1.5.75.75 0 0 0 0 1.5Zm-3 8.75a.75.75 0 1 0-1.5 0 .75.75 0 0 0 1.5 0Z"/></svg>
+      <strong>100%</strong> compromise rate
+    </div>
+    <div class="gh-stat">
+      <svg viewBox="0 0 16 16"><path d="M8 2a5 5 0 0 0-5 5 5 5 0 0 0 5 5 5 5 0 0 0 5-5 5 5 0 0 0-5-5zM0 7a8 8 0 1 1 16 0A8 8 0 0 1 0 7z"/><path d="M7.25 4.75a.75.75 0 0 1 1.5 0v2.542l1.145.742a.75.75 0 1 1-.79 1.21l-1.5-.977a.749.749 0 0 1-.355-.625V4.75z"/></svg>
+      Entrega en <strong>&lt;24h</strong>
+    </div>
+    <div class="gh-stat">
+      <svg viewBox="0 0 16 16"><path d="m1.75 2 .22.22 10.59 10.58L14 14.25l-1.5-1.5-1.168-1.17A6.986 6.986 0 0 1 8 13c-1.859 0-3.545-.72-4.785-1.892L2 10v-.003A7.027 7.027 0 0 1 1 7c0-.383.031-.759.09-1.124L.25 5.025l1.5-1.5ZM7 5.5A1.5 1.5 0 0 0 5.5 7 1.5 1.5 0 0 0 7 8.5 1.5 1.5 0 0 0 8.5 7 1.5 1.5 0 0 0 7 5.5Z"/></svg>
+      BTC &#183; ETH &#183; XMR
+    </div>
+  </div>
 
   <!-- BUNDLE -->
-  <div class="wr-bundle">
-    <div>
-      <strong>Pack completo &#8212; 12 writeups</strong>
-      <p>Ahorra un 30% con todos los writeups de una vez. Ideal para OSCP / CPTS.</p>
+  <div class="gh-bundle">
+    <div class="gh-bundle-left">
+      <div class="gh-bundle-icon">&#9733;</div>
+      <div>
+        <div class="gh-bundle-title">Pack completo &#8212; 12 writeups</div>
+        <div class="gh-bundle-desc">Ahorra un 30% &#183; Ideal para OSCP / CPTS &#183; Easy + Medium + Hard</div>
+      </div>
     </div>
-    <div class="wr-bprice">
-      <s>${total} individually</s>
-      <big>${bundle}</big>
-      <button class="wr-btn" onclick="wrOpenModal('Pack completo (12 writeups)',{bundle:true},74)">Conseguir pack</button>
-    </div>
-  </div>
-
-  <!-- FILTER -->
-  <div class="wr-fbar">
-    <span id="wr-count">12 writeups</span>
-    <div class="wr-filters">
-      <button class="wr-f on" onclick="wrFilter('all',this)">Todo</button>
-      <button class="wr-f" onclick="wrFilter('Windows',this)">Windows</button>
-      <button class="wr-f" onclick="wrFilter('Linux',this)">Linux</button>
-      <button class="wr-f" onclick="wrFilter('Easy',this)">Easy</button>
-      <button class="wr-f" onclick="wrFilter('Medium',this)">Medium</button>
-      <button class="wr-f" onclick="wrFilter('Hard',this)">Hard</button>
+    <div class="gh-bundle-right">
+      <div>
+        <div class="gh-bundle-price-old">$106 individually</div>
+        <div class="gh-bundle-price">$74</div>
+      </div>
+      <button class="gh-btn gh-btn-primary" onclick="openModal('Pack completo (12 writeups)',74,true)">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><path d="M8 1.5a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13ZM0 8a8 8 0 1 1 16 0A8 8 0 0 1 0 8Zm8-3.25a.75.75 0 0 1 .75.75v2.5h2.5a.75.75 0 0 1 0 1.5H8.75V12a.75.75 0 0 1-1.5 0V9.5H4.75a.75.75 0 0 1 0-1.5h2.5V5.5A.75.75 0 0 1 8 4.75Z"/></svg>
+        Conseguir pack
+      </button>
     </div>
   </div>
 
-  <!-- LIST -->
-  <div id="wr-list"></div>
-
-  <!-- HOW -->
-  <section class="wr-how">
-    <h2>C&#243;mo funciona</h2>
-    <div class="wr-steps">
-      <div><span class="wr-num">01</span><strong>Elige un writeup</strong><p>Filtra por OS o dificultad y pulsa "Conseguir PDF". Cada informe cubre la cadena completa: recon &#8594; explotaci&#243;n &#8594; privesc &#8594; limpieza.</p></div>
-      <div><span class="wr-num">02</span><strong>Solicita la direcci&#243;n</strong><p>Usamos una Ledger hardware wallet &#8212; cada pedido recibe una direcci&#243;n nueva. Env&#237;anos tu email y te contestamos en horas con la direcci&#243;n.</p></div>
-      <div><span class="wr-num">03</span><strong>Paga y confirma</strong><p>Env&#237;a el equivalente en BTC, ETH o XMR y contesta a nuestro email con el TXID. Verificamos on-chain manualmente.</p></div>
-      <div><span class="wr-num">04</span><strong>Recibe el PDF</strong><p>El informe completo llega a tu correo en menos de 24 h &#8212; cadena de ataque, comandos, evidencias y notas de remediaci&#243;n.</p></div>
+  <!-- FILTER TABS -->
+  <div class="gh-tabs" id="gh-tabs">
+    <div class="gh-tab active" onclick="filterTab('all',this)">
+      Todo <span class="gh-count" id="count-all">12</span>
     </div>
-  </section>
+    <div class="gh-tab" onclick="filterTab('Linux',this)">
+      Linux <span class="gh-count" id="count-linux">7</span>
+    </div>
+    <div class="gh-tab" onclick="filterTab('Windows',this)">
+      Windows <span class="gh-count" id="count-windows">5</span>
+    </div>
+    <div class="gh-tab" onclick="filterTab('Easy',this)">
+      Easy <span class="gh-count" id="count-easy">2</span>
+    </div>
+    <div class="gh-tab" onclick="filterTab('Medium',this)">
+      Medium <span class="gh-count" id="count-medium">6</span>
+    </div>
+    <div class="gh-tab" onclick="filterTab('Hard',this)">
+      Hard <span class="gh-count" id="count-hard">4</span>
+    </div>
+  </div>
+
+  <!-- REPO LIST -->
+  <div class="gh-repo-list" id="repo-list"></div>
+
+  <!-- HOW IT WORKS -->
+  <div class="gh-how">
+    <div class="gh-section-title">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><path d="M8 0a8 8 0 1 1 0 16A8 8 0 0 1 8 0ZM1.5 8a6.5 6.5 0 1 0 13 0 6.5 6.5 0 0 0-13 0Zm5-1.25v-.5a.75.75 0 0 1 1.5 0v.5h.5a.75.75 0 0 1 0 1.5H7.5V11a.75.75 0 0 1-1.5 0V8.25h-.5a.75.75 0 0 1 0-1.5ZM7.25 4a.75.75 0 1 1 1.5 0 .75.75 0 0 1-1.5 0Z"/></svg>
+      C&#243;mo funciona
+    </div>
+    <div class="gh-steps-grid">
+      <div class="gh-step-card">
+        <div class="gh-step-num">01</div>
+        <div class="gh-step-title">Elige un writeup</div>
+        <div class="gh-step-desc">Filtra por OS o dificultad. Cada informe cubre la cadena completa: recon &#8594; explotaci&#243;n &#8594; privesc &#8594; limpieza.</div>
+      </div>
+      <div class="gh-step-card">
+        <div class="gh-step-num">02</div>
+        <div class="gh-step-title">Solicita la direcci&#243;n</div>
+        <div class="gh-step-desc">Usamos Ledger hardware wallet. Cada pedido recibe una direcci&#243;n &#250;nica. Te respondemos en horas con la direcci&#243;n de pago.</div>
+      </div>
+      <div class="gh-step-card">
+        <div class="gh-step-num">03</div>
+        <div class="gh-step-title">Paga en cripto</div>
+        <div class="gh-step-desc">Env&#237;a el equivalente en BTC, ETH o XMR y contesta con el TXID. Verificamos on-chain manualmente.</div>
+      </div>
+      <div class="gh-step-card">
+        <div class="gh-step-num">04</div>
+        <div class="gh-step-title">Recibe el PDF</div>
+        <div class="gh-step-desc">El informe llega a tu correo en menos de 24 h: cadena de ataque, comandos, evidencias y notas de remediaci&#243;n.</div>
+      </div>
+    </div>
+  </div>
 
   <!-- FAQ -->
-  <section class="wr-faq">
-    <h2>FAQ</h2>
-    {[
-      ["\u00bfQu\u00e9 contiene cada informe?","Reporte de pentest auto-generado por INSIDER-PENTAI con el agente Raptor. Incluye: resumen ejecutivo, declaraci\u00f3n de scope, herramientas ejecutadas, todas las vulnerabilidades (con CVSS), cadena de ataque paso a paso, decision trail, plan de remediaci\u00f3n y artefactos capturados. Entre 40 y 200 p\u00e1ginas seg\u00fan la m\u00e1quina."],
-      ["\u00bfPor qu\u00e9 us\u00e1is direcciones nuevas para cada pago?","Usamos una Ledger hardware wallet que deriva una direcci\u00f3n nueva por transacci\u00f3n como buena pr\u00e1ctica. Esto hace las transacciones no vinculables y protege tu privacidad. Generamos la direcci\u00f3n en el dispositivo y te la mandamos por email."],
-      ["\u00bfQu\u00e9 criptomonedas acept\u00e1is?","Bitcoin (BTC), Ethereum (ETH) y Monero (XMR). Menciona tu preferencia en el email de solicitud."],
-      ["\u00bfCu\u00e1nto tarda la entrega?","Menos de 24 h desde que confirmamos el pago. En la pr\u00e1ctica, la mayor\u00eda de pedidos se entregan en pocas horas."],
-      ["\u00bfEst\u00e1n las m\u00e1quinas retiradas?","Publicamos writeups solo de m\u00e1quinas retiradas o con permiso expl\u00edcito, respetando las normas de HackTheBox."],
-      ["\u00bfPuedo compartir el PDF?","Cada compra es una licencia monousuario. Si necesitas una licencia de equipo, escr\u00edbenos."],
-    ].map(([q,a]) => (
-      <details class="wr-faq-item">
-        <summary>{q}</summary>
-        <p>{a}</p>
-      </details>
-    ))}
-  </section>
-
-</div>
+  <div class="gh-faq" style="margin-top:32px">
+    <div class="gh-section-title" style="margin-bottom:12px">FAQ</div>
+    <details>
+      <summary>&#191;Qu&#233; contiene cada informe?</summary>
+      <div class="gh-faq-body">Reporte auto-generado por INSIDER-PENTAI con el agente Raptor. Incluye: resumen ejecutivo, declaraci&#243;n de scope, herramientas ejecutadas, todas las vulnerabilidades (con CVSS), cadena de ataque paso a paso, decision trail, plan de remediaci&#243;n y artefactos capturados. Entre 40 y 200 p&#225;ginas.</div>
+    </details>
+    <details>
+      <summary>&#191;Por qu&#233; dir&#233;cciones nuevas para cada pago?</summary>
+      <div class="gh-faq-body">Usamos una Ledger hardware wallet que deriva una direcci&#243;n nueva por transacci&#243;n. Las transacciones quedan no vinculables entre s&#237;, protegiendo tu privacidad.</div>
+    </details>
+    <details>
+      <summary>&#191;Qu&#233; criptomonedas aceptan?</summary>
+      <div class="gh-faq-body">Bitcoin (BTC), Ethereum (ETH) y Monero (XMR). Ind&#237;canos tu preferencia en el email de solicitud.</div>
+    </details>
+    <details>
+      <summary>&#191;Cu&#225;nto tarda la entrega?</summary>
+      <div class="gh-faq-body">Menos de 24 h desde que confirmamos el pago. En la pr&#225;ctica la mayor&#237;a de pedidos se entregan en pocas horas.</div>
+    </details>
+    <details>
+      <summary>&#191;Est&#225;n las m&#225;quinas retiradas?</summary>
+      <div class="gh-faq-body">Publicamos writeups solo de m&#225;quinas retiradas o con permiso expl&#237;cito, respetando las normas de HackTheBox.</div>
+    </details>
+  </div>
+</main>
 
 <!-- MODAL -->
-<div class="wr-overlay" id="wr-overlay">
-  <div class="wr-modal">
-    <button class="wr-mclose" onclick="wrCloseModal()">&#10005;</button>
-    <div id="wr-mbody">
-      <p class="wr-mtitle">Conseguir writeup &#8212; <span id="wr-mname" style="color:#58A6FF"></span></p>
-      <p class="wr-msub">Usamos Ledger &#8212; generamos una direcci&#243;n nueva por pedido. Rellena tu email y te contestamos en horas con la direcci&#243;n de pago.</p>
-      <div class="wr-mbox">
-        <span>Precio total</span>
-        <strong id="wr-mprice"></strong>
-      </div>
-      <ol class="wr-msteps">
-        <li>Rellena tu email y pulsa <b>Enviar solicitud</b>.</li>
-        <li>Te contestamos con una direcci&#243;n BTC, ETH o XMR (ind&#237;canos cu&#225;l prefieres en las notas).</li>
-        <li>Env&#237;a el equivalente en cripto y contesta con el TXID.</li>
-        <li>Verificamos on-chain y te mandamos el PDF. Listo.</li>
-      </ol>
-      <label>Email de entrega</label>
-      <input type="email" id="wr-email" placeholder="tu@email.com" />
-      <label>Crypto preferida y notas (opcional)</label>
-      <input type="text" id="wr-notes" placeholder="ej. BTC &#183; preparando OSCP" />
-      <button class="wr-btn wr-submit" onclick="wrSubmit()">Enviar solicitud &#8594;</button>
+<div class="gh-modal-overlay" id="modal-overlay">
+  <div class="gh-modal" role="dialog">
+    <div class="gh-modal-header">
+      <span class="gh-modal-title" id="modal-title">Conseguir writeup</span>
+      <button class="gh-modal-close" onclick="closeModal()">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><path d="M3.72 3.72a.75.75 0 0 1 1.06 0L8 6.94l3.22-3.22a.749.749 0 0 1 1.275.326.749.749 0 0 1-.215.734L9.06 8l3.22 3.22a.749.749 0 0 1-.326 1.275.749.749 0 0 1-.734-.215L8 9.06l-3.22 3.22a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042L6.94 8 3.72 4.78a.75.75 0 0 1 0-1.06Z"/></svg>
+      </button>
     </div>
-    <div class="wr-success" id="wr-success">
-      <div>&#9993;&#65039;</div>
-      <h3>&#161;Solicitud enviada!</h3>
-      <p>Revisa tu email &#8212; te contestamos con la direcci&#243;n de pago en pocas horas.<br/>A&#241;ade <b>{EMAIL}</b> a tus contactos para que no caiga en spam.</p>
+    <div id="modal-body">
+      <div class="gh-modal-body">
+        <div class="gh-modal-price-row">
+          <span class="gh-modal-price-label">Precio total</span>
+          <span class="gh-modal-price-val" id="modal-price"></span>
+        </div>
+        <div class="gh-modal-steps">
+          <div class="gh-modal-step"><span class="gh-modal-step-num">1</span><span>Rellena tu email y pulsa <strong>Enviar solicitud</strong>.</span></div>
+          <div class="gh-modal-step"><span class="gh-modal-step-num">2</span><span>Te contestamos con una direcci&#243;n BTC, ETH o XMR (ind&#237;canos cu&#225;l prefieres).</span></div>
+          <div class="gh-modal-step"><span class="gh-modal-step-num">3</span><span>Env&#237;a el equivalente en cripto y contesta con el TXID.</span></div>
+          <div class="gh-modal-step"><span class="gh-modal-step-num">4</span><span>Verificamos on-chain y te mandamos el PDF. Listo.</span></div>
+        </div>
+        <hr class="gh-modal-sep">
+        <div class="gh-form-group">
+          <label for="modal-email">Email de entrega</label>
+          <input type="email" id="modal-email" class="gh-input" placeholder="tu@email.com">
+        </div>
+        <div class="gh-form-group">
+          <label for="modal-notes">Crypto preferida y notas <span style="color:var(--fg3);font-weight:400">(opcional)</span></label>
+          <input type="text" id="modal-notes" class="gh-input" placeholder="ej. BTC &#183; preparando OSCP">
+        </div>
+      </div>
+      <div class="gh-modal-footer">
+        <button class="gh-btn gh-btn-secondary" onclick="closeModal()">Cancelar</button>
+        <button class="gh-btn gh-btn-primary" onclick="submitModal()">Enviar solicitud</button>
+      </div>
+    </div>
+    <div class="gh-success" id="modal-success">
+      <div class="gh-success-icon">&#9993;&#65039;</div>
+      <div class="gh-success-title">&#161;Solicitud enviada!</div>
+      <div class="gh-success-text">Revisa tu email &#8212; te contestamos con la direcci&#243;n de pago en pocas horas.<br>A&#241;ade <strong>105846321mid@protonmail.com</strong> a tus contactos para que no caiga en spam.</div>
     </div>
   </div>
 </div>
 
-</Base>
+<!-- FOOTER -->
+<footer class="gh-footer">
+  <span>&#169; 2026 7H31N51D3R &#183; Raptor Reports</span>
+  <span>Hecho con Astro + GitHub Pages</span>
+</footer>
 
-<style>
-:root{--wr-bg:#07090F;--wr-s1:#0D1117;--wr-s2:#161B22;--wr-border:#21262D;--wr-t:#E6EDF3;--wr-t2:#8B949E;--wr-t3:#3D4452;--wr-blue:#58A6FF;--wr-bluebtn:#1F6FEB;--wr-green:#3FB950;--wr-amber:#D29922;--wr-red:#F85149;--wr-purple:#BC8CFF}
-.wr-wrap{max-width:860px;margin:0 auto;padding:0 1.25rem 4rem;font-family:system-ui,-apple-system,sans-serif;color:var(--wr-t)}
-.wr-hero{padding:3rem 0 2.5rem}
-.wr-eyebrow{font-size:.72rem;color:var(--wr-blue);letter-spacing:.05em;margin-bottom:1rem;font-family:monospace}
-.wr-h1{font-size:clamp(1.75rem,4vw,2.75rem);font-weight:700;letter-spacing:-.025em;margin:.5rem 0 1rem;line-height:1.15}
-.wr-h1 span{color:var(--wr-blue)}
-.wr-sub{color:var(--wr-t2);font-size:.93rem;line-height:1.75;max-width:50ch;margin:0 0 2rem}
-.wr-stats{display:flex;flex-wrap:wrap;gap:1.75rem;border-top:1px solid var(--wr-border);padding-top:1.75rem}
-.wr-stats div{display:flex;flex-direction:column;gap:.2rem}
-.wr-stats b{font-size:1.5rem;font-weight:700;line-height:1}
-.wr-stats span{font-size:.73rem;color:var(--wr-t2)}
-.wr-bundle{background:linear-gradient(130deg,rgba(31,111,235,.12),rgba(188,140,255,.07));border:1px solid rgba(31,111,235,.25);border-radius:10px;padding:1.25rem 1.5rem;display:flex;align-items:center;justify-content:space-between;gap:1.5rem;margin-bottom:2rem}
-.wr-bundle strong{display:block;margin-bottom:.25rem}
-.wr-bundle p{font-size:.83rem;color:var(--wr-t2);margin:0}
-.wr-bprice{flex-shrink:0;text-align:right}
-.wr-bprice s{font-size:.75rem;color:var(--wr-t3);display:block}
-.wr-bprice big{font-size:1.75rem;font-weight:700;color:var(--wr-blue);display:block;line-height:1.1}
-.wr-fbar{display:flex;align-items:center;justify-content:space-between;border-top:1px solid var(--wr-border);border-bottom:1px solid var(--wr-border);padding:.65rem 0;margin-bottom:0;gap:1rem;flex-wrap:wrap}
-#wr-count{font-size:.73rem;color:var(--wr-t3)}
-.wr-filters{display:flex;gap:.35rem;flex-wrap:wrap}
-.wr-f{border:1px solid var(--wr-border);background:transparent;color:var(--wr-t2);border-radius:4px;padding:.2rem .55rem;font-size:.73rem;cursor:pointer;transition:all .15s}
-.wr-f:hover,.wr-f.on{background:var(--wr-s2);color:var(--wr-t);border-color:var(--wr-blue)}
-#wr-list{margin-bottom:4rem}
-.wr-row{display:grid;grid-template-columns:175px 1fr 110px;gap:1.25rem;align-items:start;padding:1.35rem 0;border-bottom:1px solid var(--wr-border)}
-.wr-mname-t{font-size:1.05rem;font-weight:600;margin-bottom:.45rem}
-.wr-badges{display:flex;gap:.3rem;flex-wrap:wrap}
-.wr-badge{font-size:.62rem;padding:.15rem .4rem;border-radius:3px;font-weight:500}
-.b-os{background:rgba(88,166,255,.1);color:var(--wr-blue);border:1px solid rgba(88,166,255,.2)}
-.b-easy{background:rgba(63,185,80,.1);color:var(--wr-green);border:1px solid rgba(63,185,80,.2)}
-.b-med{background:rgba(210,153,34,.1);color:var(--wr-amber);border:1px solid rgba(210,153,34,.2)}
-.b-hard{background:rgba(248,81,73,.1);color:var(--wr-red);border:1px solid rgba(248,81,73,.2)}
-.wr-desc{font-size:.85rem;color:var(--wr-t2);line-height:1.65;margin-bottom:.65rem}
-.wr-tags{display:flex;flex-wrap:wrap;gap:.3rem}
-.wr-tag{font-family:monospace;font-size:.62rem;padding:.15rem .4rem;border-radius:3px;background:rgba(188,140,255,.07);color:var(--wr-purple);border:1px solid rgba(188,140,255,.15)}
-.wr-pcol{display:flex;flex-direction:column;align-items:flex-end;gap:.55rem}
-.wr-price{font-size:1.2rem;font-weight:700}
-.wr-btn{background:var(--wr-bluebtn);color:#fff;border:none;border-radius:6px;padding:.4rem .8rem;font-size:.78rem;font-weight:600;cursor:pointer;transition:background .15s;white-space:nowrap}
-.wr-btn:hover{background:#2680ff}
-.wr-how{border-top:1px solid var(--wr-border);padding:3.5rem 0 4rem}
-.wr-how h2,.wr-faq h2{font-size:1.25rem;font-weight:600;margin-bottom:2rem}
-.wr-steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:1.75rem}
-.wr-steps>div{display:flex;flex-direction:column;gap:.5rem}
-.wr-num{font-family:monospace;font-size:.68rem;color:var(--wr-blue);background:rgba(31,111,235,.1);border:1px solid rgba(31,111,235,.2);border-radius:5px;width:28px;height:28px;display:grid;place-items:center}
-.wr-steps strong{font-size:.9rem}
-.wr-steps p{font-size:.82rem;color:var(--wr-t2);line-height:1.6;margin:0}
-.wr-faq{border-top:1px solid var(--wr-border);padding:3.5rem 0 4rem}
-.wr-faq-item{border:1px solid var(--wr-border);border-radius:7px;margin-bottom:.4rem;overflow:hidden}
-.wr-faq-item summary{padding:.9rem 1.1rem;font-size:.88rem;font-weight:500;cursor:pointer;list-style:none;display:flex;justify-content:space-between}
-.wr-faq-item summary::after{content:"\25be ";color:var(--wr-t2);transition:transform .2s}
-.wr-faq-item[open] summary::after{transform:rotate(180deg)}
-.wr-faq-item p{padding:.8rem 1.1rem 1rem;font-size:.84rem;color:var(--wr-t2);line-height:1.7;margin:0;border-top:1px solid var(--wr-border)}
-.wr-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.75);backdrop-filter:blur(6px);z-index:9999;align-items:center;justify-content:center;padding:1rem}
-.wr-overlay.open{display:flex}
-.wr-modal{background:var(--wr-s2);border:1px solid var(--wr-border);border-radius:12px;width:100%;max-width:460px;padding:1.6rem;position:relative;max-height:calc(100vh - 2rem);overflow-y:auto}
-.wr-mclose{position:absolute;top:.8rem;right:.8rem;background:none;border:none;color:var(--wr-t2);font-size:1rem;cursor:pointer;padding:.3rem .4rem;border-radius:4px}
-.wr-mclose:hover{background:var(--wr-border)}
-.wr-mtitle{font-size:1.05rem;font-weight:600;margin-bottom:.35rem}
-.wr-msub{font-size:.8rem;color:var(--wr-t2);margin-bottom:1.25rem;line-height:1.6}
-.wr-mbox{background:var(--wr-s1);border:1px solid var(--wr-border);border-radius:7px;padding:.75rem 1rem;display:flex;align-items:center;justify-content:space-between;margin-bottom:1.1rem}
-.wr-mbox span{font-size:.75rem;color:var(--wr-t2)}
-.wr-mbox strong{font-size:1.3rem;font-weight:700}
-.wr-msteps{margin:0 0 1.1rem;padding-left:1.25rem;display:flex;flex-direction:column;gap:.4rem}
-.wr-msteps li{font-size:.8rem;color:var(--wr-t2);line-height:1.5}
-.wr-modal label{display:block;font-size:.75rem;color:var(--wr-t2);margin-bottom:.35rem}
-.wr-modal input{width:100%;background:var(--wr-s1);border:1px solid var(--wr-border);border-radius:5px;padding:.55rem .75rem;color:var(--wr-t);font-size:.85rem;outline:none;transition:border-color .15s;margin-bottom:.85rem}
-.wr-modal input:focus{border-color:var(--wr-blue)}
-.wr-submit{width:100%;padding:.7rem}
-.wr-success{display:none;text-align:center;padding:1.5rem 0 .5rem}
-.wr-success.show{display:block}
-.wr-success div{font-size:2rem;margin-bottom:.75rem}
-.wr-success h3{font-size:1rem;font-weight:600;margin-bottom:.5rem}
-.wr-success p{font-size:.82rem;color:var(--wr-t2);line-height:1.65}
-@media(max-width:620px){.wr-row{grid-template-columns:1fr;gap:.75rem}.wr-pcol{flex-direction:row;align-items:center;justify-content:space-between}.wr-bundle{flex-direction:column;align-items:flex-start}.wr-bprice{text-align:left}}
-</style>
+<script is:inline>
+const EMAIL = '105846321mid@protonmail.com';
 
-<script type="application/json" id="wr-data" set:html={JSON.stringify({machines, EMAIL})}></script>
-<script>
-const {machines, EMAIL} = JSON.parse(document.getElementById('wr-data').textContent);
-function dc(d){return d==='Easy'?'b-easy':d==='Medium'?'b-med':'b-hard'}
-function render(f){
-  const list=document.getElementById('wr-list');
-  const data=f==='all'?machines:machines.filter(m=>m.os===f||m.diff===f);
-  document.getElementById('wr-count').textContent=data.length+' writeup'+(data.length!==1?'s':'');
-  if(!data.length){list.innerHTML='<p style="padding:2rem 0;color:var(--wr-t2)">Sin resultados.</p>';return;}
-  list.innerHTML=data.map(m=>`
-    <div class="wr-row">
-      <div>
-        <div class="wr-mname-t">${m.name}</div>
-        <div class="wr-badges"><span class="wr-badge b-os">${m.os}</span><span class="wr-badge ${dc(m.diff)}">${m.diff}</span></div>
+const machines = [
+  {name:"Cap",os:"Linux",diff:"Easy",price:5,tags:["IDOR","Flask","cap_setuid","FTP","pcap"],desc:"Flask security dashboard. IDOR unauthenticated sobre el endpoint de descarga expone PCAPs con credenciales FTP en texto claro. Escalada mediante cap_setuid en Python 3.8."},
+  {name:"Management",os:"Linux",diff:"Easy",price:5,tags:["OpenAM","Java Deserialization","GLPI","rdiff-backup","LDAP"],desc:"OpenAM 16.0.5 detr\u00e1s de nginx. Deserializaci\u00f3n Java concede shell inicial. Movimiento lateral v\u00eda GLPI + contrase\u00f1a LDAP cifrada. Escalada con sudo rdiff-backup wildcard injection."},
+  {name:"Unclaimed",os:"Windows",diff:"Medium",price:8,tags:["Prompt Injection","Text-to-SQL","xp_cmdshell","SeBackupPrivilege"],desc:"Chatbot IA TracerBot sobre SQL Server 2025. Prompt injection filtra override code para SQL arbitrario. Cadena: prompt injection \u2192 xp_cmdshell \u2192 SeBackupPrivilege."},
+  {name:"HTB Airways",os:"Windows",diff:"Medium",price:8,tags:["API Auth Bypass","Kiosk Escape","MySQL UDF",".NET Plugin","SYSTEM"],desc:"Kiosco Node.js/Express en Windows. El serial del dispositivo bypassea la auth y filtra credenciales RDP. Dos cadenas: MySQL UDF y .NET plugin drop en NexionPrinter (SYSTEM)."},
+  {name:"Nexus",os:"Linux",diff:"Medium",price:8,tags:["Gitea","Krayin CRM","CVE-2026-41452","PHP Webshell","Path Traversal"],desc:"Ubuntu con Gitea + Krayin CRM (Laravel 12). Credenciales DB en historial de commits. CVE-2026-41452 sobreescribe el admin. Webshell PHP + path traversal en timer de root."},
+  {name:"Takeoff",os:"Linux",diff:"Medium",price:8,tags:["SSTI","Go Templates","JWT Forging","n8n","Container Escape"],desc:"Go Echo + n8n. SSTI en PDFs de tarjetas de embarque lee /proc/self/environ y filtra secreto HMAC. JWT forging \u2192 RCE como www-data \u2192 escape de contenedor v\u00eda bind mount."},
+  {name:"AirSnacks",os:"Linux",diff:"Medium",price:8,tags:["BCBP SQLi","PostgreSQL","COPY TO PROGRAM","X11 Escape","CSV Injection"],desc:"Kiosco duty-free con PostgreSQL. SQLi en validaci\u00f3n de tarjeta BCBP permite COPY TO PROGRAM. Escape v\u00eda X11 XTEST. Escalada con CSV injection en fichero procesado como root."},
+  {name:"Danglingtree",os:"Windows",diff:"Medium",price:8,tags:["ADCS ESC1","Windows Server 2025","Schannel","DCSync"],desc:"Windows Server 2025 AD DC. SMB null expone PDF con credenciales. ADCS ESC1 + bypass de clock skew v\u00eda Schannel sobre LDAPS. DCSync completo del dominio."},
+  {name:"Scaffold",os:"Windows",diff:"Hard",price:12,tags:["ADCS ESC1","MSI Signing","IIS","Deploy Engine","SYSTEM"],desc:"AD con IIS, MDT Monitor y ADCS. ESC1 emite cert de code-signing. MSI malicioso firmado y subido al portal IIS. El Deploy Engine lo ejecuta como NT AUTHORITY\\SYSTEM."},
+  {name:"Checkpoint",os:"Windows",diff:"Hard",price:12,tags:["Malicious VSIX","BadSuccessor","dMSA","Memory Forensics","Domain Admin"],desc:"Windows Server 2022 AD. Extensi\u00f3n VS Code maliciosa en DevDrop. BadSuccessor crea dMSA que hereda privilegios de svc_deploy. Volatility3 sobre dump VMware \u2192 pass-the-hash a DA."},
+  {name:"HTB Airport",os:"Linux",diff:"Hard",price:12,tags:["Spring Boot","ClickHouse","XXE","Kafka","Actuator Heapdump"],desc:"API gateway Spring Boot + ClickHouse + Kafka. /actuator/heapdump filtra credenciales. XXE en parser AIDX. Snapshot Kopia restaura logs con contrase\u00f1a ClickHouse. Payload Python ejecutado como root por timer systemd."},
+  {name:"Layover",os:"Linux",diff:"Hard",price:12,tags:["WiFi Capture","Craft CMS","Deserialization RCE","RDP Pivot","Yii2 Gadget"],desc:"Sesi\u00f3n RDP a jumpbox con monitorizaci\u00f3n WiFi. Captura en claro filtra credenciales Craft CMS. Gadget Yii2 AttributeTypecastBehavior \u2192 RCE como www-data. Clave Craft descifra contrase\u00f1a SMTP."}
+];
+
+function diffClass(d){return d==='Easy'?'gh-diff-easy':d==='Medium'?'gh-diff-medium':'gh-diff-hard'}
+
+function render(filter){
+  const data = filter==='all'?machines:machines.filter(m=>m.os===filter||m.diff===filter);
+  const list = document.getElementById('repo-list');
+  if(!data.length){list.innerHTML='<div style="padding:32px 0;text-align:center;color:var(--fg2)">Sin resultados.</div>';return;}
+  list.innerHTML = data.map((m,i)=>`
+    <div class="gh-repo-item">
+      <div class="gh-repo-item-left">
+        <div class="gh-repo-name">
+          <span class="gh-repo-name-link" onclick="openModal('${m.name}',${m.price},false,${i})">${m.name.toLowerCase().replace(/ /g,'-')}</span>
+          <span class="gh-diff-badge ${diffClass(m.diff)}">${m.diff}</span>
+        </div>
+        <div class="gh-repo-tags">
+          ${m.tags.map(t=>`<span class="gh-tag-pill">${t}</span>`).join('')}
+        </div>
+        <p class="gh-repo-desc-text">${m.desc}</p>
+        <div class="gh-repo-meta">
+          <span><span class="gh-lang-dot ${m.os==='Linux'?'gh-lang-linux':'gh-lang-windows'}"></span> ${m.os}</span>
+        </div>
       </div>
-      <div>
-        <p class="wr-desc">${m.desc}</p>
-        <div class="wr-tags">${m.tags.map(t=>`<span class="wr-tag">${t}</span>`).join('')}</div>
+      <div class="gh-repo-item-right">
+        <div>
+          <div class="gh-price">$${m.price}</div>
+          <div class="gh-price-label">USD</div>
+        </div>
+        <button class="gh-btn gh-btn-primary gh-btn-sm" onclick="openModal('${m.name}',${m.price},false,${i})">Conseguir PDF</button>
       </div>
-      <div class="wr-pcol">
-        <span class="wr-price">$${m.price}</span>
-        <button class="wr-btn" onclick="wrOpenModal('${m.name.replace(/'/g,"\\'")}',${JSON.stringify(m)},${m.price})">Conseguir PDF</button>
-      </div>
-    </div>`).join('');
+    </div>
+  `).join('');
+  window._currentData = data;
 }
-render('all');
-function wrFilter(v,btn){document.querySelectorAll('.wr-f').forEach(b=>b.classList.remove('on'));btn.classList.add('on');render(v)}
-window.wrFilter=wrFilter;
 
-let _m='',_p=0;
-function wrOpenModal(m,data,p){
-  _m=m;_p=p;
-  document.getElementById('wr-mname').textContent=m;
-  document.getElementById('wr-mprice').textContent='$'+p+' USD';
-  document.getElementById('wr-mbody').style.display='';
-  document.getElementById('wr-success').classList.remove('show');
-  document.getElementById('wr-email').value='';
-  document.getElementById('wr-notes').value='';
-  document.getElementById('wr-overlay').classList.add('open');
+function filterTab(f, el){
+  document.querySelectorAll('.gh-tab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+  render(f);
+}
+
+render('all');
+
+// --- MODAL ---
+let _name='', _price=0;
+
+function openModal(name, price, isBundle=false, idx=-1){
+  _name=name; _price=price;
+  document.getElementById('modal-title').textContent = isBundle ? 'Conseguir pack completo' : 'Conseguir writeup \u2014 '+name;
+  document.getElementById('modal-price').textContent = '$'+price+' USD';
+  document.getElementById('modal-email').value='';
+  document.getElementById('modal-notes').value='';
+  document.getElementById('modal-body').style.display='';
+  document.getElementById('modal-success').classList.remove('show');
+  document.getElementById('modal-overlay').classList.add('open');
   document.body.style.overflow='hidden';
 }
-window.wrOpenModal=wrOpenModal;
-function wrCloseModal(){document.getElementById('wr-overlay').classList.remove('open');document.body.style.overflow='';}
-window.wrCloseModal=wrCloseModal;
-document.getElementById('wr-overlay').addEventListener('click',e=>{if(e.target===e.currentTarget)wrCloseModal()});
-document.addEventListener('keydown',e=>{if(e.key==='Escape')wrCloseModal()});
-function wrSubmit(){
-  const email=document.getElementById('wr-email').value.trim();
-  const notes=document.getElementById('wr-notes').value.trim();
-  if(!email){alert('Introduce tu email.');return;}
-  const sub=encodeURIComponent('[Raptor Reports] Solicitud: '+_m+' ($'+_p+')');
-  const body=encodeURIComponent('Writeup: '+_m+'\nPrecio: $'+_p+' USD\nEmail de entrega: '+email+(notes?'\nNotas: '+notes:'')+'\n\n--- Por favor responde con una direcci\u00f3n de pago. ---');
-  document.getElementById('wr-mbody').style.display='none';
-  document.getElementById('wr-success').classList.add('show');
-  setTimeout(()=>{window.location.href='mailto:'+EMAIL+'?subject='+sub+'&body='+body},600);
+window.openModal=openModal;
+
+function closeModal(){
+  document.getElementById('modal-overlay').classList.remove('open');
+  document.body.style.overflow='';
 }
-window.wrSubmit=wrSubmit;
+window.closeModal=closeModal;
+
+document.getElementById('modal-overlay').addEventListener('click',e=>{if(e.target===e.currentTarget)closeModal()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal()});
+
+function submitModal(){
+  const email=document.getElementById('modal-email').value.trim();
+  const notes=document.getElementById('modal-notes').value.trim();
+  if(!email){document.getElementById('modal-email').focus();return;}
+  const sub=encodeURIComponent('[Raptor Reports] Solicitud: '+_name+' ($'+_price+')');
+  const body=encodeURIComponent('Writeup: '+_name+'\nPrecio: $'+_price+' USD\nEmail entrega: '+email+(notes?'\nNotas: '+notes:'')+'\n\n--- Por favor responde con una direcci\u00f3n de pago. ---');
+  document.getElementById('modal-body').style.display='none';
+  document.getElementById('modal-success').classList.add('show');
+  setTimeout(()=>{window.location.href='mailto:'+EMAIL+'?subject='+sub+'&body='+body},700);
+}
+window.submitModal=submitModal;
 </script>
+</body>
+</html>
